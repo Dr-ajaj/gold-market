@@ -1,0 +1,136 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import 'demo_data.dart';
+import 'models.dart';
+
+/// حالة التطبيق بوضع التجربة (بالذاكرة بس). لما ينربط السيرفر، هاد الملف
+/// بس بيتبدّل بموصل، والشاشات بتضل متل ما هي.
+class Store extends ChangeNotifier {
+  Store._();
+  static final Store i = Store._();
+
+  final shops = demoShops;
+  final items = demoItems;
+
+  AppUser? user;
+  final Set<String> favItems = {};
+  final Set<String> followShops = {};
+  final List<Booking> bookings = [];
+  bool notifyNewItems = true;
+  bool notifyBookings = true;
+
+  Shop shop(String id) => shops.firstWhere((s) => s.id == id);
+  List<Item> itemsOf(String shopId) => items.where((x) => x.shopId == shopId).toList();
+
+  /// سعر القطعة الآن = الوزن × (سعر غرام عيارها بالمحل + المصنعية للغرام).
+  double priceOf(Item x) {
+    final g = shop(x.shopId).gram[x.karat] ?? 0;
+    return (x.weight * (g + x.makingPerGram)).roundToDouble();
+  }
+
+  /// متوسط سعر الغرام بين المحلات (للرئيسية والحاسبات).
+  double avgGram(int karat) {
+    final v = shops.map((s) => s.gram[karat] ?? 0).where((p) => p > 0).toList();
+    return v.isEmpty ? 0 : v.reduce((a, b) => a + b) / v.length;
+  }
+
+  Booking? activeBookingFor(String itemId) {
+    for (final b in bookings) {
+      if (b.item.id == itemId && b.status.active) return b;
+    }
+    return null;
+  }
+
+  void login(String name, String phone, String city) {
+    user = AppUser(name: name, phone: phone, city: city);
+    notifyListeners();
+  }
+
+  void logout() {
+    user = null;
+    notifyListeners();
+  }
+
+  void deleteAccount() {
+    user = null;
+    favItems.clear();
+    followShops.clear();
+    bookings.clear();
+    notifyListeners();
+  }
+
+  void toggleFav(String id) {
+    favItems.contains(id) ? favItems.remove(id) : favItems.add(id);
+    notifyListeners();
+  }
+
+  void toggleFollow(String id) {
+    followShops.contains(id) ? followShops.remove(id) : followShops.add(id);
+    notifyListeners();
+  }
+
+  void setNotify({bool? items, bool? book}) {
+    if (items != null) notifyNewItems = items;
+    if (book != null) notifyBookings = book;
+    notifyListeners();
+  }
+
+  Booking book(Item x) {
+    final s = shop(x.shopId);
+    final now = DateTime.now();
+    final b = Booking(
+      id: 'B${1000 + bookings.length + 1}',
+      item: x,
+      shop: s,
+      lockedPrice: priceOf(x),
+      deposit: s.deposit,
+      created: now,
+      expires: now.add(Duration(hours: s.bookingHours)),
+    );
+    bookings.insert(0, b);
+    notifyListeners();
+    // وضع تجربة: المحل «بيقبل» الحجز لحالو بعد 4 ثواني.
+    Timer(const Duration(seconds: 4), () {
+      if (b.status == BookingStatus.pending) {
+        b.status = BookingStatus.accepted;
+        notifyListeners();
+      }
+    });
+    return b;
+  }
+
+  void cancel(Booking b) {
+    b.status = BookingStatus.cancelled;
+    notifyListeners();
+  }
+
+  /// بيعلّم الحجوزات يلي خلص وقتها (القطعة بترجع للعرض).
+  void sweepExpired() {
+    final now = DateTime.now();
+    var changed = false;
+    for (final b in bookings) {
+      if (b.status.active && now.isAfter(b.expires)) {
+        b.status = BookingStatus.expired;
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
+  }
+}
+
+String money(num v) {
+  final s = v.round().abs().toString();
+  final b = StringBuffer();
+  for (var k = 0; k < s.length; k++) {
+    if (k > 0 && (s.length - k) % 3 == 0) b.write(',');
+    b.write(s[k]);
+  }
+  return (v < 0 ? '-' : '') + b.toString();
+}
+
+String grams(double g) => g == g.roundToDouble() ? g.toStringAsFixed(0) : g.toStringAsFixed(1);
+
+/// التبويب المفتوح بالشريط السفلي (بيتغير من أي شاشة، مثلاً بعد الحجز).
+final tabIndex = ValueNotifier<int>(0);

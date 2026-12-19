@@ -1,0 +1,90 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'src/account_screen.dart';
+import 'src/models.dart';
+import 'src/bookings_screen.dart';
+import 'src/favorites_screen.dart';
+import 'src/home_screen.dart';
+import 'src/shops_screen.dart';
+import 'src/store.dart';
+import 'src/theme.dart';
+import 'src/widgets.dart';
+
+void main() => runApp(const GoldMarketApp());
+
+class GoldMarketApp extends StatelessWidget {
+  const GoldMarketApp({super.key});
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'تطبيق الناس',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: const Shell(),
+      );
+}
+
+class Shell extends StatelessWidget {
+  const Shell({super.key});
+
+  static const _tabs = [
+    (Icons.home_outlined, Icons.home_rounded, 'الرئيسية'),
+    (Icons.storefront_outlined, Icons.storefront, 'المحلات'),
+    (Icons.favorite_border, Icons.favorite, 'المفضلة'),
+    (Icons.lock_clock_outlined, Icons.lock_clock, 'حجوزاتي'),
+    (Icons.person_outline, Icons.person, 'حسابي'),
+  ];
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge([Store.i, tabIndex]),
+        builder: (context, _) {
+          final i = tabIndex.value;
+          final body = switch (i) {
+            0 => HomeScreen(onAllShops: () => tabIndex.value = 1),
+            1 => const ShopsScreen(),
+            2 => const FavoritesScreen(),
+            3 => const BookingsScreen(),
+            _ => const AccountScreen(),
+          };
+          final active = Store.i.bookings.where((b) => b.status.active).length;
+          return Scaffold(
+            body: SafeArea(child: Column(children: [const DemoBanner(), Expanded(child: body)])),
+            bottomNavigationBar: Container(
+              decoration: const BoxDecoration(color: C.card, border: Border(top: BorderSide(color: C.edge))),
+              child: SafeArea(
+                child: SizedBox(
+                  height: 62,
+                  child: Row(children: [
+                    for (var k = 0; k < _tabs.length; k++)
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => tabIndex.value = k,
+                          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                            Badge(
+                              isLabelVisible: k == 3 && active > 0,
+                              label: Text('$active'),
+                              backgroundColor: C.gold,
+                              textColor: C.onGold,
+                              child: Icon(i == k ? _tabs[k].$2 : _tabs[k].$1, color: i == k ? C.gold : C.label),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(_tabs[k].$3,
+                                style: TextStyle(
+                                    fontSize: 11,
+                                    color: i == k ? C.gold : C.label,
+                                    fontWeight: i == k ? FontWeight.w700 : FontWeight.w400)),
+                          ]),
+                        ),
+                      ),
+                  ]),
+                ),
+              ),
+            ),
+          );
+        },
+      );
+}

@@ -1,0 +1,130 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'demo_data.dart';
+import 'models.dart';
+import 'store.dart';
+import 'theme.dart';
+import 'widgets.dart';
+
+class ShopScreen extends StatefulWidget {
+  final Shop shop;
+  const ShopScreen(this.shop, {super.key});
+  @override
+  State<ShopScreen> createState() => _ShopScreenState();
+}
+
+class _ShopScreenState extends State<ShopScreen> {
+  Category? cat;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = widget.shop;
+    return ListenableBuilder(
+      listenable: Store.i,
+      builder: (context, _) {
+        final st = Store.i;
+        final all = st.itemsOf(s.id);
+        final cats = {for (final x in all) x.category}.toList();
+        final shown = cat == null ? all : all.where((x) => x.category == cat).toList();
+        final following = st.followShops.contains(s.id);
+        return Scaffold(
+          appBar: AppBar(
+            actions: [
+              IconButton(
+                  onPressed: () => toast(context, 'انتسخ رابط المحل (تجربة)'),
+                  icon: const Icon(Icons.ios_share_rounded)),
+              IconButton(
+                  onPressed: () => _report(context),
+                  icon: const Icon(Icons.flag_outlined)),
+            ],
+          ),
+          body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
+            Container(
+              height: 110,
+              decoration: BoxDecoration(color: C.card2, borderRadius: BorderRadius.circular(20)),
+              alignment: Alignment.center,
+              child: const Icon(Icons.storefront_outlined, size: 44, color: C.label),
+            ),
+            const SizedBox(height: 12),
+            Row(children: [
+              ShopLogo(s, size: 58),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
+                    Text(s.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                    if (s.verified) const Tag('موثّق ✓'),
+                  ]),
+                  Text('★ ${s.rating} (${s.ratingCount} تقييم) · ${s.hours}',
+                      style: const TextStyle(color: C.label, fontSize: 12)),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 12),
+            Row(children: [
+              Expanded(
+                  child: SizedBox(
+                      height: 46,
+                      child: FilledButton.icon(
+                        onPressed: () => toast(context, 'بيفتح واتساب المحل (تجربة)'),
+                        icon: const Icon(Icons.chat_outlined, size: 17),
+                        label: const Text('واتساب'),
+                        style: FilledButton.styleFrom(
+                            backgroundColor: C.gold,
+                            foregroundColor: C.onGold,
+                            shape: const StadiumBorder(),
+                            textStyle: const TextStyle(fontFamily: kFont, fontWeight: FontWeight.w700)),
+                      ))),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: LineButton('اتصال',
+                      icon: Icons.call_outlined, onPressed: () => toast(context, 'اتصال بـ ${s.phone} (تجربة)'))),
+              const SizedBox(width: 8),
+              Expanded(
+                  child: LineButton(following ? 'متابَع' : 'متابعة',
+                      icon: following ? Icons.check : Icons.add, onPressed: () => st.toggleFollow(s.id))),
+            ]),
+            const SizedBox(height: 12),
+            CardBox(
+              child: Column(children: [
+                KV('العنوان', '${s.area}، ${s.city}'),
+                KV('الدوام', s.hours),
+                KV('سعر غرام 21 بالمحل', '${money(s.gram[21]!)} $kCurrency', vColor: C.gold),
+                KV('سعر غرام 18 بالمحل', '${money(s.gram[18]!)} $kCurrency', vColor: C.gold),
+                KV('الحجز', s.acceptsBooking ? 'متاح · ${s.bookingHours} ساعة · عربون ${money(s.deposit)}' : 'مو متاح بهالمحل',
+                    last: true),
+              ]),
+            ),
+            const SizedBox(height: 12),
+            Wrap(spacing: 6, runSpacing: 6, children: [
+              Pill('الكل (${all.length})', on: cat == null, onTap: () => setState(() => cat = null)),
+              for (final c in cats) Pill(c.label, on: cat == c, onTap: () => setState(() => cat = c)),
+            ]),
+            const SizedBox(height: 12),
+            ItemGrid(shown),
+          ]),
+        );
+      },
+    );
+  }
+
+  void _report(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (c) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const Padding(padding: EdgeInsets.all(16), child: Text('بلاغ على المحل', style: TextStyle(fontWeight: FontWeight.w700))),
+          for (final r in ['معلومات غلط', 'أسعار مو مطابقة', 'تعامل سيء', 'شي تاني'])
+            ListTile(
+              title: Text(r),
+              onTap: () {
+                Navigator.pop(c);
+                toast(context, 'وصل البلاغ للإدارة، شكراً');
+              },
+            ),
+          const SizedBox(height: 8),
+        ]),
+      ),
+    );
+  }
+}
