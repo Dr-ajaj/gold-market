@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'account_screen.dart';
-import 'demo_data.dart';
 import 'models.dart';
 import 'shop_screen.dart';
 import 'store.dart';
@@ -50,16 +49,16 @@ class ItemScreen extends StatelessWidget {
             Text('${item.name} عيار ${item.karat}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             GestureDetector(
               onTap: () => go(context, ShopScreen(s)),
-              child: Text('${s.name} › · كود القطعة ${item.code}', style: const TextStyle(color: C.label, fontSize: 12)),
+              child: Text('${s.name} › · كود القطعة ${item.code}', style: TextStyle(color: C.label, fontSize: 12)),
             ),
             const SizedBox(height: 12),
             CardBox(
               child: Column(children: [
                 KV('الوزن', '${item.weight.toStringAsFixed(2)} غ'),
                 KV('العيار', '${item.karat}'),
-                KV('سعر الغرام (حسب المحل، لحظي)', money(gram)),
-                KV('المصنعية', '${money(item.makingPerGram)} / غ'),
-                KV('السعر الآن', '${money(price)} $kCurrency', bold: true, last: true),
+                KV('سعر الغرام (حسب المحل، لحظي)', money(cur(gram))),
+                KV('المصنعية', '${money(cur(item.makingPerGram))} / غ'),
+                KV('السعر الآن', '${money(cur(price))} $kCurrency', bold: true, last: true),
               ]),
             ),
             const SizedBox(height: 10),
@@ -67,20 +66,20 @@ class ItemScreen extends StatelessWidget {
               CardBox(
                 border: C.warnBg,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Row(children: [
+                  Row(children: [
                     Icon(Icons.lock_clock_outlined, size: 18, color: C.gold),
                     SizedBox(width: 6),
                     Text('احجزها بسعر ثابت', style: TextStyle(fontWeight: FontWeight.w700)),
                   ]),
                   const SizedBox(height: 6),
                   Text(
-                    'عربون ${money(s.deposit)} · السعر بيتثبّت ${s.bookingHours} ساعة. إذا ما إجيت بالوقت، القطعة بترجع للعرض.\n${s.depositPolicy}',
-                    style: const TextStyle(color: C.label, fontSize: 12, height: 1.6),
+                    'عربون ${money(cur(s.deposit))} · السعر بيتثبّت ${s.bookingHours} ساعة. إذا ما إجيت بالوقت، القطعة بترجع للعرض.\n${s.depositPolicy}',
+                    style: TextStyle(color: C.label, fontSize: 12, height: 1.6),
                   ),
                 ]),
               )
             else
-              const CardBox(
+              CardBox(
                 child: Text('هالمحل ما بيستقبل حجوزات بالتطبيق. تواصل معو مباشرة.',
                     style: TextStyle(color: C.label, fontSize: 13)),
               ),
@@ -106,7 +105,7 @@ class ItemScreen extends StatelessWidget {
             Center(
               child: TextButton(
                 onPressed: () => toast(context, 'وصل البلاغ للإدارة، شكراً'),
-                child: const Text('بلاغ: الصورة أو المعلومات مو مطابقة', style: TextStyle(color: C.label, fontSize: 12)),
+                child: Text('بلاغ: الصورة أو المعلومات مو مطابقة', style: TextStyle(color: C.label, fontSize: 12)),
               ),
             ),
           ]),
@@ -130,12 +129,12 @@ class ItemScreen extends StatelessWidget {
             const Text('تأكيد الحجز', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             KV('القطعة', '${item.name} ${item.karat} · ${grams(item.weight)}غ'),
-            KV('السعر المثبّت', '${money(price)} $kCurrency', vColor: C.gold),
-            KV('العربون', money(s.deposit)),
+            KV('السعر المثبّت', '${money(cur(price))} $kCurrency', vColor: C.gold),
+            KV('العربون', money(cur(s.deposit))),
             KV('مدة الحجز', '${s.bookingHours} ساعة', last: true),
             const SizedBox(height: 6),
             Text('المرحلة ١: العربون بيندفع بالمحل. الدفع أونلاين (Apple Pay، مدى) بالمرحلة ٣.',
-                style: const TextStyle(color: C.label, fontSize: 12)),
+                style: TextStyle(color: C.label, fontSize: 12)),
             const SizedBox(height: 14),
             GoldButton('أكّد الحجز', onPressed: () => Navigator.pop(c, true)),
           ]),

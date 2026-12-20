@@ -19,7 +19,7 @@ class AccountScreen extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             const Text('إنت عم تتصفّح كضيف', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(height: 4),
-            const Text('سجّل لتحجز قطع، وتحفظ مفضلتك، وتوصلك الإشعارات.',
+            Text('سجّل لتحجز قطع، وتحفظ مفضلتك، وتوصلك الإشعارات.',
                 style: TextStyle(color: C.label, fontSize: 13)),
             const SizedBox(height: 12),
             GoldButton('تسجيل الدخول', icon: Icons.login,
@@ -32,15 +32,15 @@ class AccountScreen extends StatelessWidget {
             width: 54,
             height: 54,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(color: C.card2, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: C.card2, shape: BoxShape.circle),
             child: Text(u.name.isEmpty ? '؟' : u.name.characters.first,
-                style: const TextStyle(color: C.gold, fontSize: 20, fontWeight: FontWeight.w700)),
+                style: TextStyle(color: C.gold, fontSize: 20, fontWeight: FontWeight.w700)),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(u.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
-              Text('${u.phone} · مأكَّد ✓ · ${u.city}', style: const TextStyle(color: C.label, fontSize: 12)),
+              Text('${u.phone} · مأكَّد ✓ · ${u.city}', style: TextStyle(color: C.label, fontSize: 12)),
             ]),
           ),
           IconButton(onPressed: () => _edit(context), icon: const Icon(Icons.edit_outlined)),
@@ -76,6 +76,8 @@ class AccountScreen extends StatelessWidget {
         child: Column(children: [
           _sw('إشعارات القطع الجديدة', st.notifyNewItems, (v) => st.setNotify(items: v)),
           _sw('إشعارات الحجوزات', st.notifyBookings, (v) => st.setNotify(book: v)),
+          _sw('الثيم الفاتح', st.light, st.setLight),
+          _row('العملة', st.currency.name, () => _pickCurrency(context)),
           _row('اللغة', 'العربية', () => toast(context, 'الإنكليزي بالمرحلة ٢')),
           _row('الدعم', '›', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SupportScreen()))),
           _row('الشروط والخصوصية', '›', () => toast(context, 'بتنكتب قبل الإطلاق')),
@@ -85,7 +87,7 @@ class AccountScreen extends StatelessWidget {
         ]),
       ),
       const SizedBox(height: 14),
-      const Text('نسخة 0.0.1 · وضع تجربة', textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 11)),
+      Text('نسخة 0.0.1 · وضع تجربة', textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 11)),
     ]);
   }
 
@@ -96,8 +98,8 @@ class AccountScreen extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(color: C.card2, borderRadius: BorderRadius.circular(14)),
             child: Column(children: [
-              Text(v, style: const TextStyle(color: C.gold, fontWeight: FontWeight.w700, fontSize: 17)),
-              Text(k, style: const TextStyle(color: C.label, fontSize: 11)),
+              Text(v, style: TextStyle(color: C.gold, fontWeight: FontWeight.w700, fontSize: 17)),
+              Text(k, style: TextStyle(color: C.label, fontSize: 11)),
             ]),
           ),
         ),
@@ -112,12 +114,12 @@ class AccountScreen extends StatelessWidget {
           Icon(ic, size: 20, color: screen == null ? C.label : C.gold),
           const SizedBox(width: 8),
           Expanded(child: Text(t, style: TextStyle(fontSize: 13, color: screen == null ? C.label : C.text))),
-          if (screen == null) const Text('٢', style: TextStyle(color: C.label, fontSize: 11)),
+          if (screen == null) Text('٢', style: TextStyle(color: C.label, fontSize: 11)),
         ]),
       );
 
   Widget _sw(String t, bool v, ValueChanged<bool> f) => Container(
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.edge))),
+        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: C.edge))),
         child: Row(children: [Expanded(child: Text(t, style: const TextStyle(fontSize: 14))), Switch(value: v, onChanged: f)]),
       );
 
@@ -125,13 +127,42 @@ class AccountScreen extends StatelessWidget {
         onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: C.edge))),
+          decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: C.edge))),
           child: Row(children: [
             Expanded(child: Text(t, style: TextStyle(fontSize: 14, color: color ?? C.text))),
-            Text(v, style: const TextStyle(color: C.label)),
+            Text(v, style: TextStyle(color: C.label)),
           ]),
         ),
       );
+
+  void _pickCurrency(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) => SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          const SizedBox(height: 14),
+          const Text('العملة', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+          const SizedBox(height: 6),
+          for (final c in currencies)
+            ListTile(
+              title: Text(c.name),
+              trailing: Text(c.symbol, style: TextStyle(color: C.label)),
+              leading: Icon(c == Store.i.currency ? Icons.radio_button_checked : Icons.radio_button_off,
+                  color: c == Store.i.currency ? C.gold : C.label),
+              onTap: () {
+                Store.i.setCurrency(c);
+                Navigator.pop(context);
+              },
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Text('التحويل تقريبي بوضع التجربة. لما ينربط السيرفر، سعر الصرف بيجي من القاعدة.',
+                style: TextStyle(color: C.label, fontSize: 11)),
+          ),
+        ]),
+      ),
+    );
+  }
 
   void _edit(BuildContext context) {
     final u = Store.i.user!;
@@ -165,7 +196,7 @@ class AccountScreen extends StatelessWidget {
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('رجوع')),
           TextButton(
-              onPressed: () => Navigator.pop(c, true), child: const Text('احذف', style: TextStyle(color: C.danger))),
+              onPressed: () => Navigator.pop(c, true), child: Text('احذف', style: TextStyle(color: C.danger))),
         ],
       ),
     );
@@ -201,11 +232,11 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('تسجيل الدخول')),
         body: ListView(padding: const EdgeInsets.all(20), children: [
-          const Icon(Icons.diamond_outlined, size: 54, color: C.gold),
+          Icon(Icons.diamond_outlined, size: 54, color: C.gold),
           const SizedBox(height: 10),
           const Text('أهلا فيك', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          const Text('بنبعتلك رمز على جوالك', textAlign: TextAlign.center, style: TextStyle(color: C.label)),
+          Text('بنبعتلك رمز على جوالك', textAlign: TextAlign.center, style: TextStyle(color: C.label)),
           const SizedBox(height: 20),
           TextField(
             controller: phone,
@@ -225,12 +256,12 @@ class _LoginScreenState extends State<LoginScreen> {
               maxLength: 4,
               decoration: const InputDecoration(labelText: 'الرمز', counterText: '', prefixIcon: Icon(Icons.pin_outlined)),
             ),
-            const Text('وضع تجربة: أي 4 أرقام بتمشي.', style: TextStyle(color: C.warn, fontSize: 12)),
+            Text('وضع تجربة: أي 4 أرقام بتمشي.', style: TextStyle(color: C.warn, fontSize: 12)),
           ],
           const SizedBox(height: 18),
           GoldButton(sent ? 'دخول' : 'ابعتلي الرمز', onPressed: _go),
           const SizedBox(height: 10),
-          const Text('أو', textAlign: TextAlign.center, style: TextStyle(color: C.label)),
+          Text('أو', textAlign: TextAlign.center, style: TextStyle(color: C.label)),
           const SizedBox(height: 10),
           LineButton('الدخول بالإيميل', icon: Icons.mail_outline, onPressed: () => toast(context, 'حسب قرارك: SMS أو إيميل')),
           const SizedBox(height: 8),
@@ -282,7 +313,7 @@ class _SupportScreenState extends State<SupportScreen> {
               hintText: 'احكيلنا شو صار…',
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
               enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18), borderSide: const BorderSide(color: C.edge)),
+                  borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: C.edge)),
             ),
           ),
           const SizedBox(height: 14),
@@ -301,7 +332,7 @@ class _SupportScreenState extends State<SupportScreen> {
             ExpansionTile(
               title: Text(f[0], style: const TextStyle(fontSize: 14)),
               childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              children: [Text(f[1], style: const TextStyle(color: C.label, fontSize: 13, height: 1.6))],
+              children: [Text(f[1], style: TextStyle(color: C.label, fontSize: 13, height: 1.6))],
             ),
         ]),
       );

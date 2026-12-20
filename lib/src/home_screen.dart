@@ -22,14 +22,14 @@ class HomeScreen extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('مرحبا${st.user == null ? '' : ' ${st.user!.name}'} 👋 · ${st.user?.city ?? 'دمشق'}',
-                style: const TextStyle(color: C.label, fontSize: 12)),
+                style: TextStyle(color: C.label, fontSize: 12)),
             const Text('Gold Market', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           ]),
         ),
         IconButton(
           onPressed: () => toast(context, 'الإشعارات: ما في جديد'),
           icon: const Icon(Icons.notifications_none_rounded),
-          style: IconButton.styleFrom(side: const BorderSide(color: C.outline)),
+          style: IconButton.styleFrom(side: BorderSide(color: C.outline)),
         ),
       ]),
       const SizedBox(height: 12),
@@ -39,7 +39,7 @@ class HomeScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           decoration: BoxDecoration(
               color: C.card2, borderRadius: BorderRadius.circular(99), border: Border.all(color: C.edge)),
-          child: const Row(children: [
+          child: Row(children: [
             Icon(Icons.search, color: C.label, size: 20),
             SizedBox(width: 8),
             Text('ابحث عن خاتم، محل، عيار…', style: TextStyle(color: C.label, fontSize: 13)),
@@ -55,14 +55,14 @@ class HomeScreen extends StatelessWidget {
           ]),
           const SizedBox(height: 10),
           Row(children: [
-            _price(money(st.avgGram(21)), 'عيار 21'),
+            _price(money(cur(st.avgGram(21))), 'عيار 21'),
             const SizedBox(width: 8),
-            _price(money(st.avgGram(18)), 'عيار 18'),
+            _price(money(cur(st.avgGram(18))), 'عيار 18'),
             const SizedBox(width: 8),
-            _price('\$${money(kOunceUsd)}', 'الأونصة'),
+            _price('\$${money(kOunceUsd, decimals: 0)}', 'الأونصة'),
           ]),
           const SizedBox(height: 6),
-          const Text('متوسط أسعار المحلات بالـ$kCurrency للغرام', style: TextStyle(color: C.label, fontSize: 11)),
+          Text('متوسط أسعار المحلات بالـ$kCurrency للغرام', style: TextStyle(color: C.label, fontSize: 11)),
         ]),
       ),
       const SizedBox(height: 12),
@@ -84,8 +84,8 @@ class HomeScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 9),
           decoration: BoxDecoration(color: C.card2, borderRadius: BorderRadius.circular(14)),
           child: Column(children: [
-            FittedBox(child: Text(v, style: const TextStyle(color: C.gold, fontWeight: FontWeight.w700, fontSize: 15))),
-            Text(k, style: const TextStyle(color: C.label, fontSize: 11)),
+            FittedBox(child: Text(v, style: TextStyle(color: C.gold, fontWeight: FontWeight.w700, fontSize: 15))),
+            Text(k, style: TextStyle(color: C.label, fontSize: 11)),
           ]),
         ),
       );

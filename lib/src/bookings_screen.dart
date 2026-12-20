@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
-import 'demo_data.dart';
 import 'models.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -42,7 +41,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
       const Text('حجوزاتي', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       const SizedBox(height: 12),
       if (st.bookings.isEmpty)
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(vertical: 60),
           child: Column(children: [
             Icon(Icons.lock_clock_outlined, size: 48, color: C.label),
@@ -90,8 +89,8 @@ class _BookingsScreenState extends State<BookingsScreen> {
                 textAlign: TextAlign.center, style: const TextStyle(fontSize: 13)),
             const SizedBox(height: 6),
             Text('$hh:$mm:$ss',
-                style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: C.gold, letterSpacing: 1)),
-            const Text('باقي على انتهاء الحجز', style: TextStyle(color: C.label, fontSize: 12)),
+                style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: C.gold, letterSpacing: 1)),
+            Text('باقي على انتهاء الحجز', style: TextStyle(color: C.label, fontSize: 12)),
             const SizedBox(height: 12),
             if (ok) ...[
               Container(
@@ -100,9 +99,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
                 child: QrImageView(data: 'GM-BOOKING:${b.id}', size: 150, padding: EdgeInsets.zero),
               ),
               const SizedBox(height: 6),
-              Text('فرجي الرمز بالمحل · ${b.id}', style: const TextStyle(color: C.label, fontSize: 12)),
+              Text('فرجي الرمز بالمحل · ${b.id}', style: TextStyle(color: C.label, fontSize: 12)),
             ] else
-              const Padding(
+              Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text('لما يقبل المحل، بيطلعلك رمز QR هون وبيوصلك إشعار.',
                     textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 12)),
@@ -112,9 +111,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
         const SizedBox(height: 8),
         CardBox(
           child: Column(children: [
-            KV('السعر المثبّت', '${money(b.lockedPrice)} $kCurrency', vColor: C.gold),
-            KV('العربون', '${money(b.deposit)} (بينحسم)'),
-            KV('الباقي بالمحل', money(b.lockedPrice - b.deposit), last: true),
+            KV('السعر المثبّت', '${money(cur(b.lockedPrice))} $kCurrency', vColor: C.gold),
+            KV('العربون', '${money(cur(b.deposit))} (بينحسم)'),
+            KV('الباقي بالمحل', money(cur(b.lockedPrice - b.deposit)), last: true),
           ]),
         ),
         const SizedBox(height: 8),
@@ -134,7 +133,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
                     TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('رجوع')),
                     TextButton(
                         onPressed: () => Navigator.pop(c, true),
-                        child: const Text('إلغاء الحجز', style: TextStyle(color: C.danger))),
+                        child: Text('إلغاء الحجز', style: TextStyle(color: C.danger))),
                   ],
                 ),
               );

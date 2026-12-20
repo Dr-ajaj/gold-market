@@ -31,7 +31,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       if (shops) ...[
         for (final s in followed) ShopTile(s),
         if (followed.isEmpty)
-          const Padding(
+          Padding(
             padding: EdgeInsets.symmetric(vertical: 40),
             child: Center(
                 child: Text('تابع محل ليوصلك إشعار بقطعو الجديدة', style: TextStyle(color: C.label))),

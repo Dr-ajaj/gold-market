@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'models.dart';
 
 /// بيانات وهمية بالكامل لوضع التجربة (مرحلة ١). ما في أي محل حقيقي هون.
-const kCurrency = 'ل.س';
 const kOunceUsd = 2654.0;
 
 Map<int, double> _g(double g21) => {
