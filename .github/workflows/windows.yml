@@ -13,7 +13,10 @@ jobs:
         with: { channel: stable, cache: true }
       - run: flutter config --enable-windows-desktop
       - run: flutter create --platforms=windows --org com.drajaj --project-name gold_market .
+      - shell: pwsh
+        run: Add-Content windows/CMakeLists.txt 'add_compile_definitions(_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS)'
       - run: flutter build windows --release
+        env: { CL: /D_SILENCE_EXPERIMENTAL_COROUTINE_DEPRECATION_WARNINGS }
       - shell: pwsh
         run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath gold-market-windows.zip
       - uses: actions/upload-artifact@v4
