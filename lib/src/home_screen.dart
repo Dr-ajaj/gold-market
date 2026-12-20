@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'demo_data.dart';
 import 'models.dart';
 import 'search_screen.dart';
+import 'shine_logo.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -19,6 +20,8 @@ class HomeScreen extends StatelessWidget {
     final fresh = st.items.where((x) => x.isNew).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
       Row(children: [
+        const ShineLogo(size: 44),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('مرحبا${st.user == null ? '' : ' ${st.user!.name}'} 👋 · ${st.user?.city ?? 'دمشق'}',

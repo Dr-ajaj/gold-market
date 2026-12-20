@@ -6,6 +6,7 @@ import 'src/bookings_screen.dart';
 import 'src/favorites_screen.dart';
 import 'src/home_screen.dart';
 import 'src/lock/lock_ui.dart';
+import 'src/shine_logo.dart';
 import 'src/shops_screen.dart';
 import 'src/store.dart';
 import 'src/theme.dart';
@@ -31,7 +32,7 @@ class GoldMarketApp extends StatelessWidget {
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         // Lock sits above the navigator so pushed screens are covered too.
         builder: (context, child) => LockGate(child: child ?? const SizedBox()),
-        home: const Shell(),
+        home: const SplashGate(child: Shell()),
           );
         },
       );
