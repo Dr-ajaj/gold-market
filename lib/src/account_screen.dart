@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'models.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'lock/lock_ui.dart';
 import 'tools_screen.dart';
 import 'widgets.dart';
 
@@ -76,6 +77,7 @@ class AccountScreen extends StatelessWidget {
         child: Column(children: [
           _sw('إشعارات القطع الجديدة', st.notifyNewItems, (v) => st.setNotify(items: v)),
           _sw('إشعارات الحجوزات', st.notifyBookings, (v) => st.setNotify(book: v)),
+          _row('الأمان', '›', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityScreen()))),
           _row('اللغة', 'العربية', () => toast(context, 'الإنكليزي بالمرحلة ٢')),
           _row('الدعم', '›', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SupportScreen()))),
           _row('الشروط والخصوصية', '›', () => toast(context, 'بتنكتب قبل الإطلاق')),
