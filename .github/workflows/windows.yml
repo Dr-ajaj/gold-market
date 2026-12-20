@@ -1,0 +1,20 @@
+name: windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/windows.yml']
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable, cache: true }
+      - run: flutter config --enable-windows-desktop
+      - run: flutter create --platforms=windows --org com.drajaj --project-name gold_market .
+      - run: flutter build windows --release
+      - shell: pwsh
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath gold-market-windows.zip
+      - uses: actions/upload-artifact@v4
+        with: { name: gold-market-windows, path: gold-market-windows.zip, retention-days: 1 }
