@@ -17,7 +17,7 @@ class GoldMarketApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-        title: 'تطبيق الناس',
+        title: 'Gold Market',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         locale: const Locale('ar'),

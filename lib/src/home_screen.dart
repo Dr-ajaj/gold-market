@@ -23,7 +23,7 @@ class HomeScreen extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('مرحبا${st.user == null ? '' : ' ${st.user!.name}'} 👋 · ${st.user?.city ?? 'دمشق'}',
                 style: const TextStyle(color: C.label, fontSize: 12)),
-            const Text('«اسم التطبيق»', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            const Text('Gold Market', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           ]),
         ),
         IconButton(
