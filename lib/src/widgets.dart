@@ -58,10 +58,13 @@ class Pill extends StatelessWidget {
 
 class Tag extends StatelessWidget {
   final String text;
-  final Color bg, fg;
-  const Tag(this.text, {super.key, this.bg = C.okBg, this.fg = C.ok});
-  const Tag.warn(this.text, {super.key}) : bg = C.warnBg, fg = C.warn;
-  const Tag.grey(this.text, {super.key}) : bg = C.edge, fg = C.label;
+  final Color? _bg, _fg;
+  final int _k;
+  const Tag(this.text, {super.key, Color? bg, Color? fg}) : _bg = bg, _fg = fg, _k = 0;
+  const Tag.warn(this.text, {super.key}) : _bg = null, _fg = null, _k = 1;
+  const Tag.grey(this.text, {super.key}) : _bg = null, _fg = null, _k = 2;
+  Color get bg => _bg ?? [C.okBg, C.warnBg, C.edge][_k];
+  Color get fg => _fg ?? [C.ok, C.warn, C.label][_k];
 
   @override
   Widget build(BuildContext context) => Container(
@@ -100,8 +103,9 @@ class LineButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
   final IconData? icon;
-  final Color color;
-  const LineButton(this.text, {super.key, this.onPressed, this.icon, this.color = C.gold});
+  final Color? _color;
+  const LineButton(this.text, {super.key, this.onPressed, this.icon, Color? color}) : _color = color;
+  Color get color => _color ?? C.gold;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -132,7 +136,7 @@ class SectionTitle extends StatelessWidget {
         child: Row(children: [
           Expanded(child: Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
           if (action != null)
-            GestureDetector(onTap: onAction, child: Text(action!, style: const TextStyle(color: C.gold, fontSize: 13))),
+            GestureDetector(onTap: onAction, child: Text(action!, style: TextStyle(color: C.gold, fontSize: 13))),
         ]),
       );
 }
@@ -148,7 +152,7 @@ class KV extends StatelessWidget {
     final st = TextStyle(fontSize: 14, fontWeight: bold ? FontWeight.w700 : FontWeight.w400);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 9),
-      decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: C.edge))),
+      decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: C.edge))),
       child: Row(children: [
         Expanded(child: Text(k, style: st)),
         Text(v, style: st.copyWith(color: vColor ?? (bold ? C.gold : C.text))),
@@ -194,10 +198,10 @@ class ShopTile extends StatelessWidget {
                 ]),
                 const SizedBox(height: 2),
                 Text('${shop.area} · ${shop.distanceKm} كم · ★ ${shop.rating}',
-                    style: const TextStyle(color: C.label, fontSize: 12)),
+                    style: TextStyle(color: C.label, fontSize: 12)),
               ]),
             ),
-            const Icon(Icons.chevron_left, color: C.label),
+            Icon(Icons.chevron_left, color: C.label),
           ]),
         ),
       );
@@ -241,10 +245,10 @@ class ItemCard extends StatelessWidget {
             Text('${item.name} ${item.karat}',
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
             Text(showShop ? '${grams(item.weight)}غ · ${st.shop(item.shopId).name}' : '${grams(item.weight)}غ',
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: C.label, fontSize: 11)),
+                maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: C.label, fontSize: 11)),
             const SizedBox(height: 3),
-            Text(money(st.priceOf(item)),
-                style: const TextStyle(color: C.gold, fontWeight: FontWeight.w700, fontSize: 14)),
+            Text(money(cur(st.priceOf(item))),
+                style: TextStyle(color: C.gold, fontWeight: FontWeight.w700, fontSize: 14)),
           ]),
         ),
       ]),
@@ -260,7 +264,7 @@ class ItemGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
         child: Center(child: Text('ما في قطع هون لسا', style: TextStyle(color: C.label))),
       );
@@ -283,7 +287,7 @@ class DemoBanner extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 4),
         color: C.warnBg,
-        child: const Text('وضع تجربة · كل البيانات وهمية',
+        child: Text('وضع تجربة · كل البيانات وهمية',
             textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: C.warn)),
       );
 }

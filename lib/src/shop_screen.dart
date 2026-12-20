@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'demo_data.dart';
 import 'models.dart';
 import 'store.dart';
 import 'theme.dart';
@@ -43,7 +42,7 @@ class _ShopScreenState extends State<ShopScreen> {
               height: 110,
               decoration: BoxDecoration(color: C.card2, borderRadius: BorderRadius.circular(20)),
               alignment: Alignment.center,
-              child: const Icon(Icons.storefront_outlined, size: 44, color: C.label),
+              child: Icon(Icons.storefront_outlined, size: 44, color: C.label),
             ),
             const SizedBox(height: 12),
             Row(children: [
@@ -56,7 +55,7 @@ class _ShopScreenState extends State<ShopScreen> {
                     if (s.verified) const Tag('موثّق ✓'),
                   ]),
                   Text('★ ${s.rating} (${s.ratingCount} تقييم) · ${s.hours}',
-                      style: const TextStyle(color: C.label, fontSize: 12)),
+                      style: TextStyle(color: C.label, fontSize: 12)),
                 ]),
               ),
             ]),
@@ -89,9 +88,9 @@ class _ShopScreenState extends State<ShopScreen> {
               child: Column(children: [
                 KV('العنوان', '${s.area}، ${s.city}'),
                 KV('الدوام', s.hours),
-                KV('سعر غرام 21 بالمحل', '${money(s.gram[21]!)} $kCurrency', vColor: C.gold),
-                KV('سعر غرام 18 بالمحل', '${money(s.gram[18]!)} $kCurrency', vColor: C.gold),
-                KV('الحجز', s.acceptsBooking ? 'متاح · ${s.bookingHours} ساعة · عربون ${money(s.deposit)}' : 'مو متاح بهالمحل',
+                KV('سعر غرام 21 بالمحل', '${money(cur(s.gram[21]!))} $kCurrency', vColor: C.gold),
+                KV('سعر غرام 18 بالمحل', '${money(cur(s.gram[18]!))} $kCurrency', vColor: C.gold),
+                KV('الحجز', s.acceptsBooking ? 'متاح · ${s.bookingHours} ساعة · عربون ${money(cur(s.deposit))}' : 'مو متاح بهالمحل',
                     last: true),
               ]),
             ),

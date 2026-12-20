@@ -20,6 +20,18 @@ class Store extends ChangeNotifier {
   final List<Booking> bookings = [];
   bool notifyNewItems = true;
   bool notifyBookings = true;
+  Currency currency = currencies.first;
+  bool light = false;
+
+  void setCurrency(Currency c) {
+    currency = c;
+    notifyListeners();
+  }
+
+  void setLight(bool v) {
+    light = v;
+    notifyListeners();
+  }
 
   Shop shop(String id) => shops.firstWhere((s) => s.id == id);
   List<Item> itemsOf(String shopId) => items.where((x) => x.shopId == shopId).toList();
@@ -120,14 +132,53 @@ class Store extends ChangeNotifier {
   }
 }
 
-String money(num v) {
-  final s = v.round().abs().toString();
+/// العملات المتاحة بالإعدادات. الأسعار بالأساس بالليرة السورية (بيانات التجربة)
+/// وبتتحوّل عبر الدولار. أسعار الصرف هون ثابتة للتجربة بس؛ لما ينربط السيرفر
+/// بتجي من القاعدة.
+class Currency {
+  const Currency(this.code, this.name, this.symbol, this.perUsd, this.decimals);
+  final String code, name, symbol;
+  final double perUsd;
+  final int decimals;
+}
+
+const currencies = <Currency>[
+  Currency('SYP', 'الليرة السورية', 'ل.س', 13000, 0),
+  Currency('SAR', 'الريال السعودي', 'ر.س', 3.75, 2),
+  Currency('KWD', 'الدينار الكويتي', 'د.ك', 0.307, 3),
+  Currency('QAR', 'الريال القطري', 'ر.ق', 3.64, 2),
+  Currency('AED', 'الدرهم الإماراتي', 'د.إ', 3.6725, 2),
+  Currency('JOD', 'الدينار الأردني', 'د.أ', 0.709, 3),
+];
+
+/// رمز العملة المختارة.
+String get kCurrency => Store.i.currency.symbol;
+
+/// بيحوّل مبلغ من الليرة السورية (أساس بيانات التجربة) للعملة المختارة.
+double cur(num syp) {
+  final c = Store.i.currency;
+  return c.code == 'SYP' ? syp.toDouble() : syp / currencies.first.perUsd * c.perUsd;
+}
+
+/// رقم بدون فواصل (لتعبئة خانات الإدخال).
+String moneyRaw(num v) => Store.i.currency.decimals == 0 ? v.round().toString() : v.toStringAsFixed(2);
+
+String money(num v, {int? decimals}) {
+  final d = decimals ?? Store.i.currency.decimals;
+  if (d > 0 && v.abs() < 100000) {
+    final f = v.abs().toStringAsFixed(d).split('.');
+    return '${v < 0 ? '-' : ''}${_group(f[0])}.${f[1]}';
+  }
+  return (v < 0 ? '-' : '') + _group(v.round().abs().toString());
+}
+
+String _group(String s) {
   final b = StringBuffer();
   for (var k = 0; k < s.length; k++) {
     if (k > 0 && (s.length - k) % 3 == 0) b.write(',');
     b.write(s[k]);
   }
-  return (v < 0 ? '-' : '') + b.toString();
+  return b.toString();
 }
 
 String grams(double g) => g == g.roundToDouble() ? g.toStringAsFixed(0) : g.toStringAsFixed(1);

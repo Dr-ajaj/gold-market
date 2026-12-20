@@ -16,14 +16,21 @@ class GoldMarketApp extends StatelessWidget {
   const GoldMarketApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-        title: 'Gold Market',
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Store.i,
+        builder: (context, _) {
+          C.light = Store.i.light;
+          return MaterialApp(
+            key: ValueKey(C.light),
+            title: 'Gold Market',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         locale: const Locale('ar'),
         supportedLocales: const [Locale('ar')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         home: const Shell(),
+          );
+        },
       );
 }
 
@@ -54,7 +61,7 @@ class Shell extends StatelessWidget {
           return Scaffold(
             body: SafeArea(child: Column(children: [const DemoBanner(), Expanded(child: body)])),
             bottomNavigationBar: Container(
-              decoration: const BoxDecoration(color: C.card, border: Border(top: BorderSide(color: C.edge))),
+              decoration: BoxDecoration(color: C.card, border: Border(top: BorderSide(color: C.edge))),
               child: SafeArea(
                 child: SizedBox(
                   height: 62,

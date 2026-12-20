@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'demo_data.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -51,20 +50,20 @@ class _ZakatScreenState extends State<ZakatScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('حاسبة الزكاة')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        const Text('اكتب وزن ذهبك لكل عيار (بالغرام):', style: TextStyle(color: C.label, fontSize: 13)),
+        Text('اكتب وزن ذهبك لكل عيار (بالغرام):', style: TextStyle(color: C.label, fontSize: 13)),
         const SizedBox(height: 12),
         for (final e in w.entries) _num(e.value, 'عيار ${e.key}', () => setState(() {})),
         CardBox(
           child: Column(children: [
             KV('الذهب الصافي (عيار 24)', '${pure.toStringAsFixed(2)} غ'),
             KV('النصاب', '85 غ صافي'),
-            KV('سعر غرام 24 (متوسط)', money(p24)),
-            KV(due ? 'الزكاة الواجبة (2.5٪)' : 'ما وصلت النصاب', due ? '${money(zakat)} $kCurrency' : '—',
+            KV('سعر غرام 24 (متوسط)', money(cur(p24))),
+            KV(due ? 'الزكاة الواجبة (2.5٪)' : 'ما وصلت النصاب', due ? '${money(cur(zakat))} $kCurrency' : '—',
                 bold: true, last: true),
           ]),
         ),
         const SizedBox(height: 10),
-        const Text('حسب الرأي الشائع (نصاب 85 غرام صافي مع مرور سنة). للتأكد بحالتك راجع مختص.',
+        Text('حسب الرأي الشائع (نصاب 85 غرام صافي مع مرور سنة). للتأكد بحالتك راجع مختص.',
             style: TextStyle(color: C.label, fontSize: 12, height: 1.6)),
       ]),
     );
@@ -102,7 +101,7 @@ class _PieceCalcScreenState extends State<PieceCalcScreen> {
           final avg = Store.i.avgGram(k);
           setState(() {
             karat = k;
-            gram.text = (avg > 0 ? avg : Store.i.avgGram(24) * k / 24).round().toString();
+            gram.text = moneyRaw(cur(avg > 0 ? avg : Store.i.avgGram(24) * k / 24));
           });
         }),
         const SizedBox(height: 12),
@@ -117,7 +116,7 @@ class _PieceCalcScreenState extends State<PieceCalcScreen> {
           ]),
         ),
         const SizedBox(height: 10),
-        const Text('تقريبي. السعر النهائي حسب المحل.', style: TextStyle(color: C.label, fontSize: 12)),
+        Text('تقريبي. السعر النهائي حسب المحل.', style: TextStyle(color: C.label, fontSize: 12)),
       ]),
     );
   }

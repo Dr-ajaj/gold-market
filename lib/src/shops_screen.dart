@@ -38,9 +38,9 @@ class _ShopsScreenState extends State<ShopsScreen> {
       const SizedBox(height: 12),
       for (final s in list) ShopTile(s),
       if (list.isEmpty)
-        const Padding(padding: EdgeInsets.all(30), child: Center(child: Text('ما في محلات', style: TextStyle(color: C.label)))),
+        Padding(padding: EdgeInsets.all(30), child: Center(child: Text('ما في محلات', style: TextStyle(color: C.label)))),
       const SizedBox(height: 6),
-      const Text('الخريطة بالمرحلة ٢.', textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 12)),
+      Text('الخريطة بالمرحلة ٢.', textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 12)),
     ]);
   }
 }
