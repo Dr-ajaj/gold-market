@@ -86,7 +86,7 @@ class _LockScreenState extends State<LockScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.lock_outline, color: C.gold, size: 40),
+              Icon(Icons.lock_outline, color: C.gold, size: 40),
               const SizedBox(height: 10),
               const Text('التطبيق مقفول', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 20),
@@ -236,14 +236,14 @@ class SecurityScreen extends StatelessWidget {
           }
 
           Widget sw(Key k, IconData ic, String t, String sub, bool v, ValueChanged<bool> f) => Container(
-                decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.edge))),
+                decoration: BoxDecoration(border: Border(bottom: BorderSide(color: C.edge))),
                 child: Row(children: [
                   Icon(ic, color: C.gold, size: 22),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(t, style: const TextStyle(fontSize: 14)),
-                      Text(sub, style: const TextStyle(color: C.label, fontSize: 12)),
+                      Text(sub, style: TextStyle(color: C.label, fontSize: 12)),
                     ]),
                   ),
                   Switch(key: k, value: v, onChanged: f),
@@ -267,7 +267,7 @@ class SecurityScreen extends StatelessWidget {
             GoldButton('جرّب شاشة القفل الآن', onPressed: cfg.any ? lock.lockNow : null),
             const SizedBox(height: 10),
             Text('بينقفل لحاله لما ترجع للتطبيق بعد ${lock.relockAfter.inSeconds} ثانية بالخلفية.',
-                textAlign: TextAlign.center, style: const TextStyle(color: C.label, fontSize: 12)),
+                textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 12)),
           ]);
         },
       ),
