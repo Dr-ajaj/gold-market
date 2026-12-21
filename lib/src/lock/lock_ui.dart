@@ -88,14 +88,14 @@ class _LockScreenState extends State<LockScreen> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.lock_outline, color: C.gold, size: 40),
               const SizedBox(height: 10),
-              const Text('التطبيق مقفول', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              const Text('التطبيق مقفل', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 20),
               if (cfg.pin)
                 PinPad(onComplete: _pin, errorTick: _err, onBiometric: cfg.biometric ? _bio : null, biometricLabel: bioLabel)
               else
                 SizedBox(
                   width: 260,
-                  child: GoldButton('افتح بـ $bioLabel',
+                  child: GoldButton('الفتح باستخدام $bioLabel',
                       icon: cfg.face ? Icons.face_outlined : Icons.fingerprint, onPressed: _bio),
                 ),
             ]),
@@ -221,7 +221,7 @@ class SecurityScreen extends StatelessWidget {
           final hasFinger = lock.available.contains(BiometricKind.fingerprint);
           Future<void> bio(BiometricKind k, bool on) async {
             final ok = await lock.setBiometric(k, on);
-            if (context.mounted) toast(context, !ok ? 'ما تم التحقق، ما انفعّل القفل' : (on ? 'تم التشغيل ✓' : 'تم الإيقاف'));
+            if (context.mounted) toast(context, !ok ? 'لم يتم التحقق ولم يُفعّل القفل' : (on ? 'تم التشغيل ✓' : 'تم الإيقاف'));
           }
 
           Future<void> pin(bool on) async {
@@ -264,9 +264,9 @@ class SecurityScreen extends StatelessWidget {
               ]),
             ),
             const SizedBox(height: 14),
-            GoldButton('جرّب شاشة القفل الآن', onPressed: cfg.any ? lock.lockNow : null),
+            GoldButton('تجربة شاشة القفل الآن', onPressed: cfg.any ? lock.lockNow : null),
             const SizedBox(height: 10),
-            Text('بينقفل لحاله لما ترجع للتطبيق بعد ${lock.relockAfter.inSeconds} ثانية بالخلفية.',
+            Text('يُقفل التطبيق تلقائيًا بعد بقائه ${lock.relockAfter.inSeconds} ثانية في الخلفية.',
                 textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 12)),
           ]);
         },
@@ -302,7 +302,7 @@ class _NewPinSheetState extends State<_NewPinSheet> {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.all(20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_first == null ? (_err > 0 ? 'الرمزين مو متطابقين، ابدأ من جديد' : 'اختر رمز من 4 أرقام') : 'أعد الرمز للتأكيد',
+          Text(_first == null ? (_err > 0 ? 'الرمزان غير متطابقين، أعد المحاولة' : 'اختر رمزًا من 4 أرقام') : 'أعد إدخال الرمز للتأكيد',
               style: TextStyle(fontWeight: FontWeight.w700, color: _err > 0 && _first == null ? C.danger : C.text)),
           const SizedBox(height: 16),
           PinPad(key: ValueKey(_first == null), onComplete: _done, errorTick: _err),

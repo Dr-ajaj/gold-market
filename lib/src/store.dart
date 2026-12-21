@@ -18,6 +18,7 @@ class Store extends ChangeNotifier {
   final Set<String> favItems = {};
   final Set<String> followShops = {};
   final List<Booking> bookings = [];
+  final List<Review> reviews = [];
   bool notifyNewItems = true;
   bool notifyBookings = true;
   Currency currency = currencies.first;
@@ -70,6 +71,7 @@ class Store extends ChangeNotifier {
     favItems.clear();
     followShops.clear();
     bookings.clear();
+    reviews.clear();
     notifyListeners();
   }
 
@@ -96,7 +98,6 @@ class Store extends ChangeNotifier {
       id: 'B${1000 + bookings.length + 1}',
       item: x,
       shop: s,
-      lockedPrice: priceOf(x),
       deposit: s.deposit,
       created: now,
       expires: now.add(Duration(hours: s.bookingHours)),
@@ -116,6 +117,40 @@ class Store extends ChangeNotifier {
   void cancel(Booking b) {
     b.status = BookingStatus.cancelled;
     notifyListeners();
+  }
+
+  /// إتمام الشراء (لاحقًا يحدث عندما يمسح المتجر رمز الحجز).
+  void complete(Booking b) {
+    b.status = BookingStatus.done;
+    notifyListeners();
+  }
+
+  Review? reviewFor(Booking b) {
+    for (final r in reviews) {
+      if (r.bookingId == b.id) return r;
+    }
+    return null;
+  }
+
+  /// أول حجز مكتمل لدى المتجر لم يُقيَّم بعد.
+  Booking? reviewable(String shopId) {
+    for (final b in bookings) {
+      if (b.shop.id == shopId && b.status == BookingStatus.done && reviewFor(b) == null) return b;
+    }
+    return null;
+  }
+
+  void addReview(Booking b, int stars, String comment) {
+    if (b.status != BookingStatus.done || reviewFor(b) != null) return;
+    reviews.insert(0, Review(shopId: b.shop.id, bookingId: b.id, stars: stars, comment: comment));
+    notifyListeners();
+  }
+
+  int ratingCount(Shop s) => s.ratingCount + reviews.where((r) => r.shopId == s.id).length;
+
+  double rating(Shop s) {
+    final mine = reviews.where((r) => r.shopId == s.id).fold<int>(0, (a, r) => a + r.stars);
+    return (s.rating * s.ratingCount + mine) / ratingCount(s);
   }
 
   /// بيعلّم الحجوزات يلي خلص وقتها (القطعة بترجع للعرض).

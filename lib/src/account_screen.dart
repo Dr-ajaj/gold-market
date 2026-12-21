@@ -18,9 +18,9 @@ class AccountScreen extends StatelessWidget {
       if (u == null)
         CardBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            const Text('إنت عم تتصفّح كضيف', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            const Text('أنت تتصفح كضيف', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
             const SizedBox(height: 4),
-            Text('سجّل لتحجز قطع، وتحفظ مفضلتك، وتوصلك الإشعارات.',
+            Text('سجّل الدخول لحجز القطع وحفظ المفضلة واستلام الإشعارات.',
                 style: TextStyle(color: C.label, fontSize: 13)),
             const SizedBox(height: 12),
             GoldButton('تسجيل الدخول', icon: Icons.login,
@@ -41,16 +41,16 @@ class AccountScreen extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(u.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
-              Text('${u.phone} · مأكَّد ✓ · ${u.city}', style: TextStyle(color: C.label, fontSize: 12)),
+              Text('${u.phone} · مؤكَّد ✓ · ${u.city}', style: TextStyle(color: C.label, fontSize: 12)),
             ]),
           ),
           IconButton(onPressed: () => _edit(context), icon: const Icon(Icons.edit_outlined)),
         ]),
       const SizedBox(height: 14),
       Row(children: [
-        _stat('${st.favItems.length}', 'مفضلة', () => tabIndex.value = 2),
+        _stat('${st.favItems.length}', 'المفضلة', () => tabIndex.value = 2),
         const SizedBox(width: 8),
-        _stat('${st.followShops.length}', 'محلات بتابعها', () => tabIndex.value = 2),
+        _stat('${st.followShops.length}', 'متاجر أتابعها', () => tabIndex.value = 2),
         const SizedBox(width: 8),
         _stat('${st.bookings.where((b) => b.status.active).length}', 'حجوزات', () => tabIndex.value = 3),
       ]),
@@ -65,10 +65,10 @@ class AccountScreen extends StatelessWidget {
         children: [
           _tool(context, Icons.calculate_outlined, 'حاسبة الزكاة', const ZakatScreen()),
           _tool(context, Icons.scale_outlined, 'حاسبة القطعة', const PieceCalcScreen()),
-          _tool(context, Icons.swap_horiz_rounded, 'تحويل عيارات', const KaratScreen()),
+          _tool(context, Icons.swap_horiz_rounded, 'تحويل العيارات', const KaratScreen()),
           _tool(context, Icons.notifications_active_outlined, 'تنبيه سعر', null),
-          _tool(context, Icons.qr_code_scanner, 'تحقق من فاتورة', null),
-          _tool(context, Icons.show_chart, 'رسم السعر', null),
+          _tool(context, Icons.qr_code_scanner, 'التحقق من فاتورة', null),
+          _tool(context, Icons.show_chart, 'مخطط السعر', null),
         ],
       ),
       const SectionTitle('الإعدادات'),
@@ -77,19 +77,19 @@ class AccountScreen extends StatelessWidget {
         child: Column(children: [
           _sw('إشعارات القطع الجديدة', st.notifyNewItems, (v) => st.setNotify(items: v)),
           _sw('إشعارات الحجوزات', st.notifyBookings, (v) => st.setNotify(book: v)),
-          _sw('الثيم الفاتح', st.light, st.setLight),
+          _sw('المظهر الفاتح', st.light, st.setLight),
           _row('العملة', st.currency.name, () => _pickCurrency(context)),
           _row('الأمان', '›', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityScreen()))),
-          _row('اللغة', 'العربية', () => toast(context, 'الإنكليزي بالمرحلة ٢')),
+          _row('اللغة', 'العربية', () => toast(context, 'ستتوفر الإنجليزية لاحقًا')),
           _row('الدعم', '›', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SupportScreen()))),
-          _row('الشروط والخصوصية', '›', () => toast(context, 'بتنكتب قبل الإطلاق')),
+          _row('الشروط والخصوصية', '›', () => toast(context, 'ستُضاف قبل الإطلاق')),
           if (u != null) _row('تسجيل الخروج', '›', st.logout),
           if (u != null)
             _row('حذف الحساب', '›', () => _delete(context), color: C.danger, last: true),
         ]),
       ),
       const SizedBox(height: 14),
-      Text('نسخة 0.0.1 · وضع تجربة', textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 11)),
+      Text('الإصدار 0.0.4 · وضع التجربة', textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 11)),
     ]);
   }
 
@@ -110,13 +110,13 @@ class AccountScreen extends StatelessWidget {
   Widget _tool(BuildContext context, IconData ic, String t, Widget? screen) => CardBox(
         padding: const EdgeInsets.symmetric(horizontal: 12),
         onTap: () => screen == null
-            ? toast(context, '$t بالمرحلة ٢')
+            ? toast(context, '$t: ستتوفر هذه الميزة لاحقًا')
             : Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen)),
         child: Row(children: [
           Icon(ic, size: 20, color: screen == null ? C.label : C.gold),
           const SizedBox(width: 8),
           Expanded(child: Text(t, style: TextStyle(fontSize: 13, color: screen == null ? C.label : C.text))),
-          if (screen == null) Text('٢', style: TextStyle(color: C.label, fontSize: 11)),
+          if (screen == null) Text('قريبًا', style: TextStyle(color: C.label, fontSize: 11)),
         ]),
       );
 
@@ -158,7 +158,7 @@ class AccountScreen extends StatelessWidget {
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Text('التحويل تقريبي بوضع التجربة. لما ينربط السيرفر، سعر الصرف بيجي من القاعدة.',
+            child: Text('أسعار التحويل تقريبية في وضع التجربة.',
                 style: TextStyle(color: C.label, fontSize: 11)),
           ),
         ]),
@@ -193,18 +193,18 @@ class AccountScreen extends StatelessWidget {
     final y = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('حذف الحساب؟'),
-        content: const Text('بتنمسح مفضلتك وحجوزاتك وبياناتك نهائياً.'),
+        title: const Text('هل تريد حذف الحساب؟'),
+        content: const Text('ستُحذف المفضلة والحجوزات والتقييمات وجميع بياناتك نهائيًا.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('رجوع')),
           TextButton(
-              onPressed: () => Navigator.pop(c, true), child: Text('احذف', style: TextStyle(color: C.danger))),
+              onPressed: () => Navigator.pop(c, true), child: Text('حذف', style: TextStyle(color: C.danger))),
         ],
       ),
     );
     if (y == true) {
       Store.i.deleteAccount();
-      if (context.mounted) toast(context, 'انحذف الحساب');
+      if (context.mounted) toast(context, 'حُذف الحساب');
     }
   }
 }
@@ -236,9 +236,9 @@ class _LoginScreenState extends State<LoginScreen> {
         body: ListView(padding: const EdgeInsets.all(20), children: [
           Icon(Icons.diamond_outlined, size: 54, color: C.gold),
           const SizedBox(height: 10),
-          const Text('أهلا فيك', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+          const Text('أهلًا بك', textAlign: TextAlign.center, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           const SizedBox(height: 4),
-          Text('بنبعتلك رمز على جوالك', textAlign: TextAlign.center, style: TextStyle(color: C.label)),
+          Text('سنرسل رمز تحقق إلى جوالك', textAlign: TextAlign.center, style: TextStyle(color: C.label)),
           const SizedBox(height: 20),
           TextField(
             controller: phone,
@@ -249,7 +249,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           if (sent) ...[
             const SizedBox(height: 10),
-            TextField(controller: name, decoration: const InputDecoration(labelText: 'اسمك', prefixIcon: Icon(Icons.person_outline))),
+            TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم', prefixIcon: Icon(Icons.person_outline))),
             const SizedBox(height: 10),
             TextField(
               controller: code,
@@ -258,27 +258,27 @@ class _LoginScreenState extends State<LoginScreen> {
               maxLength: 4,
               decoration: const InputDecoration(labelText: 'الرمز', counterText: '', prefixIcon: Icon(Icons.pin_outlined)),
             ),
-            Text('وضع تجربة: أي 4 أرقام بتمشي.', style: TextStyle(color: C.warn, fontSize: 12)),
+            Text('وضع التجربة: أدخل أي 4 أرقام.', style: TextStyle(color: C.warn, fontSize: 12)),
           ],
           const SizedBox(height: 18),
-          GoldButton(sent ? 'دخول' : 'ابعتلي الرمز', onPressed: _go),
+          GoldButton(sent ? 'دخول' : 'إرسال الرمز', onPressed: _go),
           const SizedBox(height: 10),
           Text('أو', textAlign: TextAlign.center, style: TextStyle(color: C.label)),
           const SizedBox(height: 10),
-          LineButton('الدخول بالإيميل', icon: Icons.mail_outline, onPressed: () => toast(context, 'حسب قرارك: SMS أو إيميل')),
+          LineButton('الدخول بالبريد الإلكتروني', icon: Icons.mail_outline, onPressed: () => toast(context, 'سيتوفر الدخول بالبريد الإلكتروني لاحقًا')),
           const SizedBox(height: 8),
-          LineButton('Apple / Google', icon: Icons.account_circle_outlined, onPressed: () => toast(context, 'بالمرحلة ٢')),
+          LineButton('Apple / Google', icon: Icons.account_circle_outlined, onPressed: () => toast(context, 'سيتوفر لاحقًا')),
         ]),
       );
 
   void _go() {
     if (!sent) {
-      if (phone.text.trim().length < 9) return toast(context, 'اكتب رقم جوال صحيح');
+      if (phone.text.trim().length < 9) return toast(context, 'أدخل رقم جوال صحيحًا');
       setState(() => sent = true);
       return;
     }
-    if (code.text.trim().length != 4) return toast(context, 'الرمز 4 أرقام');
-    Store.i.login(name.text.trim().isEmpty ? 'زبون' : name.text.trim(), phone.text.trim(), 'دمشق');
+    if (code.text.trim().length != 4) return toast(context, 'الرمز مكوّن من 4 أرقام');
+    Store.i.login(name.text.trim().isEmpty ? 'عميل' : name.text.trim(), phone.text.trim(), 'دمشق');
     Navigator.pop(context, true);
   }
 }
@@ -290,7 +290,7 @@ class SupportScreen extends StatefulWidget {
 }
 
 class _SupportScreenState extends State<SupportScreen> {
-  String kind = 'مشكلة بالتطبيق';
+  String kind = 'مشكلة في التطبيق';
   final msg = TextEditingController();
 
   @override
@@ -304,7 +304,7 @@ class _SupportScreenState extends State<SupportScreen> {
         appBar: AppBar(title: const Text('الدعم')),
         body: ListView(padding: const EdgeInsets.all(16), children: [
           Wrap(spacing: 6, runSpacing: 6, children: [
-            for (final k in ['مشكلة بالتطبيق', 'مشكلة مع محل', 'حجز', 'اقتراح'])
+            for (final k in ['مشكلة في التطبيق', 'مشكلة مع متجر', 'حجز', 'اقتراح'])
               Pill(k, on: kind == k, onTap: () => setState(() => kind = k)),
           ]),
           const SizedBox(height: 12),
@@ -312,24 +312,25 @@ class _SupportScreenState extends State<SupportScreen> {
             controller: msg,
             maxLines: 6,
             decoration: InputDecoration(
-              hintText: 'احكيلنا شو صار…',
+              hintText: 'صف لنا المشكلة أو الاقتراح…',
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
               enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: C.edge)),
             ),
           ),
           const SizedBox(height: 14),
-          GoldButton('ابعت', onPressed: () {
-            if (msg.text.trim().isEmpty) return toast(context, 'اكتب رسالتك');
+          GoldButton('إرسال', onPressed: () {
+            if (msg.text.trim().isEmpty) return toast(context, 'يُرجى كتابة الرسالة');
             Navigator.pop(context);
-            toast(context, 'وصلت رسالتك للدعم ✓ (تجربة)');
+            toast(context, 'وصلت رسالتك إلى الدعم ✓ (تجربة)');
           }),
           const SizedBox(height: 16),
           const SectionTitle('أسئلة شائعة'),
           for (final f in const [
-            ['كيف بيشتغل الحجز؟', 'بتحجز القطعة بسعر ثابت لمدة بيحددها المحل، وبتدفع عربون صغير بينحسم من السعر.'],
-            ['ليش السعر بيتغير؟', 'السعر = الوزن × سعر الغرام بالمحل + المصنعية، وسعر الغرام بيتغير مع سعر الذهب.'],
-            ['شو يعني «موثّق»؟', 'المحل اتأكّدت معلوماتو من الإدارة.'],
+            ['كيف يعمل الحجز؟', 'تُحجز القطعة باسمك لمدة يحددها المتجر مقابل عربون يُخصم من السعر. الحجز للقطعة وليس للسعر، ويُحسب السعر النهائي حسب سعر الذهب وقت الاستلام.'],
+            ['لماذا يتغير السعر؟', 'السعر = الوزن × (سعر الغرام لدى المتجر + المصنعية للغرام)، ويتغير سعر الغرام مع سعر الذهب.'],
+            ['كيف أقيّم متجرًا؟', 'بعد إتمام الشراء عبر حجز في التطبيق، يظهر زر «قيّم المتجر» في صفحة حجوزاتي وفي صفحة تقييمات المتجر.'],
+            ['ما معنى «موثّق»؟', 'تحققت الإدارة من معلومات المتجر.'],
           ])
             ExpansionTile(
               title: Text(f[0], style: const TextStyle(fontSize: 14)),

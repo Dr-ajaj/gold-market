@@ -50,20 +50,20 @@ class _ZakatScreenState extends State<ZakatScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('حاسبة الزكاة')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
-        Text('اكتب وزن ذهبك لكل عيار (بالغرام):', style: TextStyle(color: C.label, fontSize: 13)),
+        Text('أدخل وزن الذهب الذي تملكه من كل عيار (بالغرام):', style: TextStyle(color: C.label, fontSize: 13)),
         const SizedBox(height: 12),
         for (final e in w.entries) _num(e.value, 'عيار ${e.key}', () => setState(() {})),
         CardBox(
           child: Column(children: [
             KV('الذهب الصافي (عيار 24)', '${pure.toStringAsFixed(2)} غ'),
-            KV('النصاب', '85 غ صافي'),
-            KV('سعر غرام 24 (متوسط)', money(cur(p24))),
-            KV(due ? 'الزكاة الواجبة (2.5٪)' : 'ما وصلت النصاب', due ? '${money(cur(zakat))} $kCurrency' : '—',
+            KV('الحد الأدنى لوجوب الزكاة', '85 غ'),
+            KV('متوسط سعر غرام عيار 24', '${money(cur(p24))} $kCurrency'),
+            KV(due ? 'الزكاة الواجبة (2.5٪)' : 'لا زكاة: الوزن أقل من 85 غ', due ? '${money(cur(zakat))} $kCurrency' : '—',
                 bold: true, last: true),
           ]),
         ),
         const SizedBox(height: 10),
-        Text('حسب الرأي الشائع (نصاب 85 غرام صافي مع مرور سنة). للتأكد بحالتك راجع مختص.',
+        Text('تجب الزكاة إذا بلغ ذهبك 85 غرامًا من الذهب الصافي (عيار 24) ومرّت عليه سنة هجرية كاملة، ومقدارها 2.5٪ من قيمته. هذا حساب تقريبي وفق الرأي الشائع، ويُرجى مراجعة مختص للتأكد من حالتك.',
             style: TextStyle(color: C.label, fontSize: 12, height: 1.6)),
       ]),
     );
@@ -110,13 +110,13 @@ class _PieceCalcScreenState extends State<PieceCalcScreen> {
         _num(making, 'المصنعية للغرام', () => setState(() {})),
         CardBox(
           child: Column(children: [
-            KV('الدهب', money(_n(weight) * _n(gram))),
+            KV('الذهب', money(_n(weight) * _n(gram))),
             KV('المصنعية', money(_n(weight) * _n(making))),
             KV('السعر التقريبي', '${money(total)} $kCurrency', bold: true, last: true),
           ]),
         ),
         const SizedBox(height: 10),
-        Text('تقريبي. السعر النهائي حسب المحل.', style: TextStyle(color: C.label, fontSize: 12)),
+        Text('حساب تقريبي. السعر النهائي يحدده المتجر.', style: TextStyle(color: C.label, fontSize: 12)),
       ]),
     );
   }
@@ -143,14 +143,14 @@ class _KaratScreenState extends State<KaratScreen> {
   Widget build(BuildContext context) {
     final out = _n(w) * from / to;
     return Scaffold(
-      appBar: AppBar(title: const Text('تحويل عيارات')),
+      appBar: AppBar(title: const Text('تحويل العيارات')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
         _num(w, 'الوزن (غ)', () => setState(() {})),
         const Text('من عيار', style: TextStyle(fontSize: 12)),
         const SizedBox(height: 6),
         _karats(from, (k) => setState(() => from = k)),
         const SizedBox(height: 12),
-        const Text('لعيار', style: TextStyle(fontSize: 12)),
+        const Text('إلى عيار', style: TextStyle(fontSize: 12)),
         const SizedBox(height: 6),
         _karats(to, (k) => setState(() => to = k)),
         const SizedBox(height: 14),

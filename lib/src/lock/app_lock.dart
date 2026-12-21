@@ -141,7 +141,7 @@ class AppLockController extends ChangeNotifier {
   Future<bool> unlockWithBiometric() async {
     if (!_config.biometric) return false;
     _busy = true;
-    final ok = await _bio.authenticate('افتح التطبيق');
+    final ok = await _bio.authenticate('فتح التطبيق');
     _busy = false;
     if (ok) _unlock();
     return ok;
@@ -152,7 +152,7 @@ class AppLockController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Locks immediately (also used by "جرّب شاشة القفل الآن").
+  /// Locks immediately (also used by "تجربة شاشة القفل الآن").
   void lockNow() {
     if (!_config.any) return;
     _locked = true;

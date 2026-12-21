@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import 'models.dart';
+import 'reviews_screen.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -46,9 +47,9 @@ class _BookingsScreenState extends State<BookingsScreen> {
           child: Column(children: [
             Icon(Icons.lock_clock_outlined, size: 48, color: C.label),
             SizedBox(height: 10),
-            Text('ما عندك حجوزات لسا', style: TextStyle(color: C.label)),
+            Text('لا توجد حجوزات بعد', style: TextStyle(color: C.label)),
             SizedBox(height: 4),
-            Text('افتح أي قطعة واكبس «احجز القطعة»', style: TextStyle(color: C.label, fontSize: 12)),
+            Text('افتح أي قطعة واضغط «احجز القطعة»', style: TextStyle(color: C.label, fontSize: 12)),
           ]),
         ),
       for (final b in active) _active(context, b),
@@ -65,7 +66,12 @@ class _BookingsScreenState extends State<BookingsScreen> {
                 child: Text('${b.item.name} ${b.item.karat} · ${b.shop.name}',
                     style: const TextStyle(fontSize: 13)),
               ),
-              Tag.grey(b.status.label),
+              if (b.status == BookingStatus.done && st.reviewFor(b) == null)
+                Pill('قيّم المتجر', icon: Icons.star_outline, on: true, onTap: () => showReviewSheet(context, b))
+              else if (st.reviewFor(b) case final r?)
+                Text('تقييمك: ${r.stars} من 5', style: TextStyle(color: C.gold, fontSize: 12))
+              else
+                Tag.grey(b.status.label),
             ]),
           ),
         ),
@@ -90,20 +96,20 @@ class _BookingsScreenState extends State<BookingsScreen> {
             const SizedBox(height: 6),
             Text('$hh:$mm:$ss',
                 style: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: C.gold, letterSpacing: 1)),
-            Text('باقي على انتهاء الحجز', style: TextStyle(color: C.label, fontSize: 12)),
+            Text('الوقت المتبقي على انتهاء الحجز', style: TextStyle(color: C.label, fontSize: 12)),
             const SizedBox(height: 12),
             if (ok) ...[
               Container(
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: C.text, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
                 child: QrImageView(data: 'GM-BOOKING:${b.id}', size: 150, padding: EdgeInsets.zero),
               ),
               const SizedBox(height: 6),
-              Text('فرجي الرمز بالمحل · ${b.id}', style: TextStyle(color: C.label, fontSize: 12)),
+              Text('أبرز هذا الرمز في المتجر · ${b.id}', style: TextStyle(color: C.label, fontSize: 12)),
             ] else
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text('لما يقبل المحل، بيطلعلك رمز QR هون وبيوصلك إشعار.',
+                child: Text('عند موافقة المتجر سيظهر رمز QR هنا ويصلك إشعار.',
                     textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 12)),
               ),
           ]),
@@ -111,23 +117,25 @@ class _BookingsScreenState extends State<BookingsScreen> {
         const SizedBox(height: 8),
         CardBox(
           child: Column(children: [
-            KV('السعر المثبّت', '${money(cur(b.lockedPrice))} $kCurrency', vColor: C.gold),
-            KV('العربون', '${money(cur(b.deposit))} (بينحسم)'),
-            KV('الباقي بالمحل', money(cur(b.lockedPrice - b.deposit)), last: true),
+            KV('السعر الحالي (غير مثبّت)', '${money(cur(Store.i.priceOf(b.item)))} $kCurrency', vColor: C.gold),
+            KV('العربون', '${money(cur(b.deposit))} $kCurrency (يُخصم)', last: true),
+            const SizedBox(height: 4),
+            Text('الحجز للقطعة وليس للسعر. يُحسب السعر النهائي حسب سعر الذهب وقت الاستلام.',
+                style: TextStyle(color: C.label, fontSize: 12, height: 1.6)),
           ]),
         ),
         const SizedBox(height: 8),
         Row(children: [
           Expanded(
-              child: LineButton('الطريق',
-                  icon: Icons.place_outlined, onPressed: () => toast(context, 'بيفتح الخريطة على ${b.shop.area} (تجربة)'))),
+              child: LineButton('الموقع',
+                  icon: Icons.place_outlined, onPressed: () => toast(context, 'سيُفتح الموقع على الخريطة: ${b.shop.area} (تجربة)'))),
           const SizedBox(width: 8),
           Expanded(
             child: LineButton('إلغاء', icon: Icons.close, color: C.danger, onPressed: () async {
               final y = await showDialog<bool>(
                 context: context,
                 builder: (c) => AlertDialog(
-                  title: const Text('إلغاء الحجز؟'),
+                  title: const Text('هل تريد إلغاء الحجز؟'),
                   content: Text(b.shop.depositPolicy),
                   actions: [
                     TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('رجوع')),
@@ -141,6 +149,14 @@ class _BookingsScreenState extends State<BookingsScreen> {
             }),
           ),
         ]),
+        if (ok)
+          TextButton(
+            onPressed: () {
+              Store.i.complete(b);
+              showReviewSheet(context, b);
+            },
+            child: Text('تجربة: محاكاة إتمام الشراء في المتجر', style: TextStyle(color: C.warn, fontSize: 12)),
+          ),
       ]),
     );
   }

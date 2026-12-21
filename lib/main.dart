@@ -43,7 +43,7 @@ class Shell extends StatelessWidget {
 
   static const _tabs = [
     (Icons.home_outlined, Icons.home_rounded, 'الرئيسية'),
-    (Icons.storefront_outlined, Icons.storefront, 'المحلات'),
+    (Icons.storefront_outlined, Icons.storefront, 'المتاجر'),
     (Icons.favorite_border, Icons.favorite, 'المفضلة'),
     (Icons.lock_clock_outlined, Icons.lock_clock, 'حجوزاتي'),
     (Icons.person_outline, Icons.person, 'حسابي'),
