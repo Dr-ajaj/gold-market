@@ -93,6 +93,7 @@ class AccountScreen extends StatelessWidget {
           _sw(tr('إشعارات القطع الجديدة'), st.notifyNewItems, (v) => st.setNotify(items: v)),
           _sw(tr('إشعارات الحجوزات'), st.notifyBookings, (v) => st.setNotify(book: v)),
           _sw(tr('المظهر الفاتح'), st.light, ThemeCurtain.set),
+          _row(tr('الدولة'), st.country.name, () => pickLocation(context)),
           _row(tr('المدينة والمدى'), '${tr(st.city)} · ${rangeLabel(st.range)}', () => pickLocation(context)),
           _row(tr('العملة'), st.currency.name, () => _pickCurrency(context)),
           _row(tr('الأمان'), '›', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityScreen()))),

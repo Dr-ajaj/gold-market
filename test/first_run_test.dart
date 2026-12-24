@@ -12,6 +12,14 @@ void main() {
     await t.pumpWidget(const MaterialApp(home: FirstRunScreen()));
     expect(st.currency.code, 'SAR');
     expect(st.city, 'الرياض');
+    await t.tap(find.text('السعودية'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('الإمارات'));
+    await t.pumpAndSettle();
+    expect(st.city, 'دبي');
+    expect(st.currency.code, 'AED');
+    st.setCountry(countries.first);
+    expect(st.currency.code, 'SAR');
     await t.tap(find.text('English'));
     await t.pump();
     expect(find.text('Riyadh'), findsOneWidget);

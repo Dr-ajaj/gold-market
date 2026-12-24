@@ -11,7 +11,7 @@ const _ink = Color(0xFF25060F);
 const _soft = Color(0xFF6D565D);
 const _photo = AssetImage('assets/brand/first_run.jpg');
 
-/// تظهر أول مرة فقط: اللغة والعملة والمدينة.
+/// تظهر أول مرة فقط: اللغة والدولة والمدينة والعملة.
 class FirstRunScreen extends StatelessWidget {
   const FirstRunScreen({super.key});
 
@@ -51,6 +51,33 @@ class FirstRunScreen extends StatelessWidget {
                                     const SizedBox(width: 10),
                                     Expanded(child: _Lang('English', en, () => st.setLang('en'))),
                                   ]),
+                                  Row(children: [
+                                    for (final (label, value, options) in [
+                                      (
+                                        tr('الدولة'),
+                                        st.country.name,
+                                        () => [
+                                              for (final c in countries)
+                                                (c.name, c == st.country, () => st.setCountry(c)),
+                                            ]
+                                      ),
+                                      (
+                                        tr('المدينة'),
+                                        tr(st.city),
+                                        () => [
+                                              for (final c in st.cities) (tr(c), c == st.city, () => st.setCity(c)),
+                                            ]
+                                      ),
+                                    ]) ...[
+                                      if (label == tr('المدينة')) const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                                          _Label(label),
+                                          _Field(value, en ? '›' : '‹', () => _pick(context, options())),
+                                        ]),
+                                      ),
+                                    ],
+                                  ]),
                                   _Label(tr('العملة')),
                                   _Field(
                                     money(st.currency),
@@ -58,14 +85,6 @@ class FirstRunScreen extends StatelessWidget {
                                     () => _pick(context, [
                                       for (final c in currencies)
                                         (money(c), c == st.currency, () => st.setCurrency(c)),
-                                    ]),
-                                  ),
-                                  _Label(tr('المدينة')),
-                                  _Field(
-                                    tr(st.city),
-                                    en ? '›' : '‹',
-                                    () => _pick(context, [
-                                      for (final c in st.cities) (tr(c), c == st.city, () => st.setCity(c)),
                                     ]),
                                   ),
                                   const SizedBox(height: 26),
@@ -214,6 +233,8 @@ class _Field extends StatelessWidget {
           child: Row(children: [
             Expanded(
               child: Text(value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: _ink)),
             ),
             Text(action, style: const TextStyle(fontSize: 17, color: Color(0xFF8A3A50))),
