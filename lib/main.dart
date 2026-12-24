@@ -13,10 +13,10 @@ import 'src/theme.dart';
 import 'src/top_bar.dart';
 import 'src/widgets.dart';
 
-void main() => runApp(const GoldMarketApp());
+void main() => runApp(const AurelianApp());
 
-class GoldMarketApp extends StatelessWidget {
-  const GoldMarketApp({super.key});
+class AurelianApp extends StatelessWidget {
+  const AurelianApp({super.key});
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -25,7 +25,7 @@ class GoldMarketApp extends StatelessWidget {
           C.light = Store.i.light;
           return MaterialApp(
             key: ValueKey(C.light),
-            title: 'Gold Market',
+            title: 'Aurelian',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         locale: const Locale('ar'),
