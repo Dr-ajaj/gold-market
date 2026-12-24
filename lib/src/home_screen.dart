@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -47,19 +48,20 @@ class _HomeScreenState extends State<HomeScreen> {
     final title = Text(tr('كم ميزانيتك؟'),
         style: TextStyle(
             color: wide ? C.onBrand : C.onBrandSoft,
-            fontSize: wide ? 52 : 22,
+            fontSize: wide ? 44 : 17,
             fontWeight: wide ? FontWeight.w800 : FontWeight.w400,
             height: 1.1));
     final amount = Text.rich(
       TextSpan(text: money(cur(budget), decimals: 0), children: [
-        TextSpan(text: ' $kCurrency', style: TextStyle(fontSize: wide ? 30 : 20, fontWeight: FontWeight.w700)),
+        TextSpan(text: ' $kCurrency', style: TextStyle(fontSize: wide ? 26 : 16, fontWeight: FontWeight.w700)),
       ]),
-      style: TextStyle(color: C.onBrand, fontSize: wide ? 76 : 44, fontWeight: FontWeight.w800, height: 1.15),
+      style: TextStyle(color: C.onBrand, fontSize: wide ? 64 : 34, fontWeight: FontWeight.w800, height: 1.15),
     );
     final slider = Column(children: [
       SliderTheme(
         data: SliderTheme.of(context).copyWith(
-          trackHeight: 10,
+          trackHeight: 4,
+          padding: const EdgeInsets.symmetric(vertical: 6),
           activeTrackColor: C.thumbRing,
           inactiveTrackColor: C.track,
           thumbColor: Colors.white,
@@ -77,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: DefaultTextStyle.merge(
-          style: const TextStyle(color: C.onBrandSoft, fontSize: 15),
+          style: const TextStyle(color: C.onBrandSoft, fontSize: 13),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Text(money(cur(low), decimals: 0)),
             Text(piecesLabel(fit.length)),
@@ -88,9 +90,8 @@ class _HomeScreenState extends State<HomeScreen> {
     ]);
 
     return ListView(padding: EdgeInsets.zero, children: [
-      Container(
-        color: C.brand,
-        padding: EdgeInsets.fromLTRB(side, 12, side, 18),
+      _Header(
+        padding: EdgeInsets.fromLTRB(side, 4, side, 26),
         child: wide
             ? Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 title,
@@ -100,8 +101,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 Expanded(child: slider),
               ])
             : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [HeaderBrand(), HeaderActions()]),
-                const SizedBox(height: 10),
+                const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [HeaderBrand(size: 34), HeaderActions()]),
+                const SizedBox(height: 2),
                 title,
                 FittedBox(child: amount),
                 slider,
@@ -286,6 +287,64 @@ class _NearShops extends StatelessWidget {
   }
 }
 
+/// رأس الرئيسية: صورة ذهب مغبّشة تذوب في الخمري، وحافة سفلية مموّجة بطبقة أغمق.
+class _Header extends StatelessWidget {
+  final EdgeInsets padding;
+  final Widget child;
+  const _Header({required this.padding, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Stack(children: [
+        Positioned.fill(child: ClipPath(clipper: const _Wave(0), child: ColoredBox(color: _deep))),
+        ClipPath(
+          clipper: const _Wave(9),
+          child: Stack(children: [
+            Positioned.fill(
+              child: ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 14, sigmaY: 14, tileMode: TileMode.clamp),
+                child: Image.asset('assets/demo/i1.jpg', fit: BoxFit.cover),
+              ),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [C.brand.withValues(alpha: .58), C.brand.withValues(alpha: .9), C.brand],
+                    stops: const [0, .55, 1],
+                  ),
+                ),
+              ),
+            ),
+            Padding(padding: padding, child: child),
+          ]),
+        ),
+      ]);
+
+  static const _deep = Color(0xFF23040C);
+}
+
+/// حافة سفلية على شكل موجة هادئة، مرفوعة [lift] عن أسفل العنصر.
+class _Wave extends CustomClipper<Path> {
+  final double lift;
+  const _Wave(this.lift);
+
+  @override
+  Path getClip(Size size) {
+    final w = size.width, b = size.height - lift;
+    return Path()
+      ..lineTo(0, b - 14)
+      ..cubicTo(w * .28, b + 6, w * .46, b - 2, w * .64, b - 10)
+      ..cubicTo(w * .80, b - 17, w * .92, b - 14, w, b - 4)
+      ..lineTo(w, 0)
+      ..close();
+  }
+
+  @override
+  bool shouldReclip(_Wave old) => old.lift != lift;
+}
+
 /// متوسط سعر الغرام لدى المتاجر.
 class _Rates extends StatelessWidget {
   final double side;
@@ -376,7 +435,7 @@ class _FreshPiece extends StatelessWidget {
 class _RingThumb extends SliderComponentShape {
   const _RingThumb();
   @override
-  Size getPreferredSize(bool isEnabled, bool isDiscrete) => const Size.square(32);
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) => const Size.square(20);
   @override
   void paint(PaintingContext context, Offset center,
       {required Animation<double> activationAnimation,
@@ -389,7 +448,7 @@ class _RingThumb extends SliderComponentShape {
       required double value,
       required double textScaleFactor,
       required Size sizeWithOverflow}) {
-    context.canvas.drawCircle(center, 16, Paint()..color = C.thumbRing);
-    context.canvas.drawCircle(center, 8, Paint()..color = Colors.white);
+    context.canvas.drawCircle(center, 10, Paint()..color = C.thumbRing);
+    context.canvas.drawCircle(center, 5, Paint()..color = Colors.white);
   }
 }

@@ -81,7 +81,7 @@ class Shell extends StatelessWidget {
               color: C.brand,
               child: SafeArea(
                 child: SizedBox(
-                  height: 62,
+                  height: 52,
                   child: Row(children: [
                     for (var k = 0; k < _tabs.length; k++)
                       Expanded(
@@ -93,12 +93,12 @@ class Shell extends StatelessWidget {
                               label: Text('$active'),
                               backgroundColor: C.thumbRing,
                               textColor: C.brand,
-                              child: Icon(i == k ? _tabs[k].$2 : _tabs[k].$1, color: i == k ? C.onBrand : C.onBrandSoft),
+                              child: Icon(i == k ? _tabs[k].$2 : _tabs[k].$1, size: 21, color: i == k ? C.onBrand : C.onBrandSoft),
                             ),
                             const SizedBox(height: 2),
                             Text(_tabs[k].$3,
                                 style: TextStyle(
-                                    fontSize: 11,
+                                    fontSize: 10.5,
                                     color: i == k ? C.onBrand : C.onBrandSoft,
                                     fontWeight: i == k ? FontWeight.w700 : FontWeight.w400)),
                           ]),
