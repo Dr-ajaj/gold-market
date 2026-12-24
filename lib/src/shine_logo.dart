@@ -15,7 +15,7 @@ class ShineLogo extends StatefulWidget {
   final Duration every;
   final Duration runTime;
   final Duration delay;
-  /// الحرف وحده بلا مربع الأيقونة (رأس الصفحة).
+  /// حرف أبيض هادئ لرأس الصفحة، بدل الذهبي.
   final bool bare;
   const ShineLogo({
     super.key,
@@ -71,7 +71,7 @@ class _ShineLogoState extends State<ShineLogo> with SingleTickerProviderStateMix
     final Widget icon = widget.bare
         ? const Opacity(
             opacity: .8, child: Image(image: AssetImage('assets/brand/stroke.png'), fit: BoxFit.cover))
-        : const Image(image: AssetImage('assets/brand/icon.png'), fit: BoxFit.cover);
+        : const Image(image: AssetImage('assets/brand/gold.png'), fit: BoxFit.cover);
     return SizedBox.square(
       dimension: s,
       child: ClipRRect(
@@ -194,7 +194,7 @@ class _SplashGateState extends State<SplashGate> {
             ? widget.child
             : const ColoredBox(
                 key: ValueKey('splash'),
-                color: C.brand,
+                color: C.intro,
                 child: Center(child: ShineLogo(size: 150, loop: false)),
               ),
       );

@@ -3,7 +3,7 @@
     "short_name": "Aurelian",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#4B0C1D",
+    "background_color": "#2C0611",
     "theme_color": "#4B0C1D",
     "description": "A new Flutter project.",
     "orientation": "portrait-primary",
