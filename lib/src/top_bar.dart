@@ -84,7 +84,7 @@ class TopNav extends StatelessWidget {
                   TextButton(
                     onPressed: () => tabIndex.value = k,
                     child: Text(
-                      k == 3 && bookings > 0 ? '${tabs[k]} ($bookings)' : tabs[k],
+                      k == 4 && bookings > 0 ? '${tabs[k]} ($bookings)' : tabs[k],
                       style: TextStyle(
                         fontFamily: kFont,
                         fontSize: 19,

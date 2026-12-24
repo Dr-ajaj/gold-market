@@ -20,6 +20,24 @@ class Store extends ChangeNotifier {
   AppUser? user;
   final Set<String> favItems = {};
   final Set<String> followShops = {};
+  final Set<String> likedItems = {};
+  final Set<String> blockedShops = {};
+
+  /// لا يرسل العميل رسالة قبل الموافقة على شروط الاستخدام (شرط المتجرين).
+  bool termsAccepted = false;
+
+  void acceptTerms() {
+    termsAccepted = true;
+    notifyListeners();
+  }
+
+  void toggleBlock(String shopId) {
+    blockedShops.contains(shopId) ? blockedShops.remove(shopId) : blockedShops.add(shopId);
+    notifyListeners();
+  }
+
+  /// محادثات العميل مع المتاجر (تجربة، بالذاكرة فقط).
+  final Map<String, List<ChatMsg>> chats = {};
   final List<Booking> bookings = [];
   final List<Review> reviews = [];
   bool notifyNewItems = true;
@@ -137,6 +155,10 @@ class Store extends ChangeNotifier {
     user = null;
     favItems.clear();
     followShops.clear();
+    likedItems.clear();
+    blockedShops.clear();
+    termsAccepted = false;
+    chats.clear();
     bookings.clear();
     reviews.clear();
     notifyListeners();
@@ -144,6 +166,19 @@ class Store extends ChangeNotifier {
 
   void toggleFav(String id) {
     favItems.contains(id) ? favItems.remove(id) : favItems.add(id);
+    notifyListeners();
+  }
+
+  /// عدد الإعجابات (رقم وهمي ثابت + إعجاب العميل). لاحقًا من السيرفر.
+  int likes(String id) => 12 + int.parse(id.substring(1)) * 7 + (likedItems.contains(id) ? 1 : 0);
+
+  void toggleLike(String id) {
+    likedItems.contains(id) ? likedItems.remove(id) : likedItems.add(id);
+    notifyListeners();
+  }
+
+  void sendMessage(String shopId, {String? text, Item? item}) {
+    (chats[shopId] ??= []).add(ChatMsg(text: text, item: item));
     notifyListeners();
   }
 

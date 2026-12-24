@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'src/account_screen.dart';
 import 'src/models.dart';
-import 'src/bookings_screen.dart';
 import 'src/favorites_screen.dart';
 import 'src/first_run_screen.dart';
+import 'src/lamahat_screen.dart';
 import 'src/home_screen.dart';
 import 'src/lock/lock_ui.dart';
 import 'src/shine_logo.dart';
@@ -51,8 +51,8 @@ class Shell extends StatelessWidget {
   static List<(IconData, IconData, String)> get _tabs => [
     (Icons.home_outlined, Icons.home_rounded, tr('الرئيسية')),
     (Icons.storefront_outlined, Icons.storefront, tr('المتاجر')),
+    (Icons.smart_display_outlined, Icons.smart_display, tr('ريلز')),
     (Icons.favorite_border, Icons.favorite, tr('المفضلة')),
-    (Icons.lock_clock_outlined, Icons.lock_clock, tr('حجوزاتي')),
     (Icons.person_outline, Icons.person, tr('حسابي')),
   ];
 
@@ -64,8 +64,8 @@ class Shell extends StatelessWidget {
           final body = switch (i) {
             0 => const HomeScreen(),
             1 => const ShopsScreen(),
-            2 => const FavoritesScreen(),
-            3 => const BookingsScreen(),
+            2 => const LamahatScreen(),
+            3 => const FavoritesScreen(),
             _ => const AccountScreen(),
           };
           final active = Store.i.bookings.where((b) => b.status.active).length;
@@ -89,7 +89,7 @@ class Shell extends StatelessWidget {
                           onTap: () => tabIndex.value = k,
                           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                             Badge(
-                              isLabelVisible: k == 3 && active > 0,
+                              isLabelVisible: k == 4 && active > 0,
                               label: Text('$active'),
                               backgroundColor: C.thumbRing,
                               textColor: C.brand,

@@ -142,3 +142,10 @@ class AppUser {
   String name, phone, city;
   AppUser({required this.name, required this.phone, required this.city});
 }
+
+/// رسالة من العميل إلى المتجر: نص أو قطعة.
+class ChatMsg {
+  final String? text;
+  final Item? item;
+  const ChatMsg({this.text, this.item});
+}

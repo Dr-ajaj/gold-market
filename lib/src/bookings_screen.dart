@@ -10,6 +10,10 @@ import 'theme.dart';
 import 'widgets.dart';
 import 'l10n.dart';
 
+/// «حجوزاتي» صارت صفحة تُفتح من داخل «حسابي».
+void openBookings(NavigatorState nav) => nav.push(MaterialPageRoute(
+    builder: (_) => Scaffold(appBar: AppBar(), body: const SafeArea(child: BookingsScreen()))));
+
 class BookingsScreen extends StatefulWidget {
   const BookingsScreen({super.key});
   @override

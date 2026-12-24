@@ -6,7 +6,9 @@ import 'package:gold_market/src/account_screen.dart';
 import 'package:gold_market/src/bookings_screen.dart';
 import 'package:gold_market/src/favorites_screen.dart';
 import 'package:gold_market/src/home_screen.dart';
+import 'package:gold_market/src/chat_screen.dart';
 import 'package:gold_market/src/item_screen.dart';
+import 'package:gold_market/src/lamahat_screen.dart';
 import 'package:gold_market/src/reviews_screen.dart';
 import 'package:gold_market/src/search_screen.dart';
 import 'package:gold_market/src/shop_screen.dart';
@@ -32,6 +34,7 @@ void main() {
     final b = st.book(item);
     await t.pump(const Duration(seconds: 5));
     st.toggleFav(item.id);
+    st.sendMessage(b.shop.id, item: item);
     t.view.physicalSize = const Size(390, 6000);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -51,6 +54,9 @@ void main() {
       ('calc', const PieceCalcScreen()),
       ('karat', const KaratScreen()),
       ('support', const SupportScreen()),
+      ('lamahat', const LamahatScreen()),
+      ('chat', ChatScreen(b.shop, item: item)),
+      ('chats', const ChatsScreen()),
     ]) {
       await t.pumpWidget(MaterialApp(theme: buildTheme(), home: Scaffold(body: screen)));
       await t.pump(const Duration(milliseconds: 100));
