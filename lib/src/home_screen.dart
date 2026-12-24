@@ -1,95 +1,394 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
-import 'demo_data.dart';
+import 'item_screen.dart';
+import 'location_sheet.dart';
 import 'models.dart';
 import 'search_screen.dart';
-import 'shine_logo.dart';
+import 'shop_screen.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'top_bar.dart';
 import 'widgets.dart';
 
-class HomeScreen extends StatelessWidget {
-  final VoidCallback onAllShops;
-  const HomeScreen({super.key, required this.onAllShops});
+/// عدد القطع بصيغته العربية.
+String piecesLabel(int n) => switch (n) {
+      0 => 'لا توجد قطع بهذا المبلغ',
+      1 => 'قطعة واحدة',
+      2 => 'قطعتان',
+      _ when n % 100 >= 3 && n % 100 <= 10 => '$n قطع',
+      _ => '$n قطعة',
+    };
+
+String _price(num syp) => '${money(cur(syp), decimals: 0)} $kCurrency';
+
+/// الرئيسية: «كم ميزانيتك؟» ثم القطع التي تناسب المبلغ.
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  @override
+  Widget build(BuildContext context) {
+    final st = Store.i;
+    final wide = MediaQuery.sizeOf(context).width >= kWide;
+    final prices = st.items.map(st.priceOf);
+    final low = prices.reduce(min), high = prices.reduce(max);
+    final budget = (st.budget ?? low + (high - low) * .25).clamp(low, high).toDouble();
+    final fit = st.items.where((x) => st.priceOf(x) <= budget).toList()
+      ..sort((a, b) => st.priceOf(b).compareTo(st.priceOf(a)));
+    final fresh = st.items.where((x) => x.isNew).toList();
+    final side = wide ? 48.0 : 20.0;
+
+    final title = Text('كم ميزانيتك؟',
+        style: TextStyle(
+            color: wide ? C.onBrand : C.onBrandSoft,
+            fontSize: wide ? 52 : 22,
+            fontWeight: wide ? FontWeight.w800 : FontWeight.w400,
+            height: 1.1));
+    final amount = Text.rich(
+      TextSpan(text: money(cur(budget), decimals: 0), children: [
+        TextSpan(text: ' $kCurrency', style: TextStyle(fontSize: wide ? 30 : 20, fontWeight: FontWeight.w700)),
+      ]),
+      style: TextStyle(color: C.onBrand, fontSize: wide ? 76 : 44, fontWeight: FontWeight.w800, height: 1.15),
+    );
+    final slider = Column(children: [
+      SliderTheme(
+        data: SliderTheme.of(context).copyWith(
+          trackHeight: 10,
+          activeTrackColor: C.thumbRing,
+          inactiveTrackColor: C.track,
+          thumbColor: Colors.white,
+          overlayColor: C.thumbRing.withValues(alpha: .25),
+          thumbShape: const _RingThumb(),
+        ),
+        child: Slider(
+          value: budget,
+          min: low,
+          max: high,
+          semanticFormatterCallback: _price,
+          onChanged: (v) => setState(() => st.budget = v),
+        ),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        child: DefaultTextStyle.merge(
+          style: const TextStyle(color: C.onBrandSoft, fontSize: 15),
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            Text(money(cur(low), decimals: 0)),
+            Text(piecesLabel(fit.length)),
+            Text(money(cur(high), decimals: 0)),
+          ]),
+        ),
+      ),
+    ]);
+
+    return ListView(padding: EdgeInsets.zero, children: [
+      Container(
+        color: C.brand,
+        padding: EdgeInsets.fromLTRB(side, 12, side, 18),
+        child: wide
+            ? Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                title,
+                const SizedBox(width: 40),
+                FittedBox(child: amount),
+                const SizedBox(width: 40),
+                Expanded(child: slider),
+              ])
+            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [HeaderBrand(), HeaderActions()]),
+                const SizedBox(height: 10),
+                title,
+                FittedBox(child: amount),
+                slider,
+              ]),
+      ),
+      if (fit.isNotEmpty) _Mosaic(fit, wide: wide),
+      _Rates(side: side),
+      _heading('لأي مناسبة؟', side),
+      _Occasions(wide: wide),
+      _heading('قطع وصلت اليوم', side),
+      Padding(
+        padding: EdgeInsets.fromLTRB(side, 0, side, 28),
+        child: GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          crossAxisCount: wide ? 4 : 2,
+          mainAxisSpacing: 16,
+          crossAxisSpacing: 12,
+          childAspectRatio: wide ? .86 : .68,
+          children: [for (final x in fresh) _FreshPiece(x)],
+        ),
+      ),
+      _NearShops(wide: wide),
+    ]);
+  }
+
+  Widget _heading(String t, double side) => Padding(
+        padding: EdgeInsets.fromLTRB(side, 26, side, 12),
+        child: Text(t, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
+      );
+}
+
+/// صورة تملأ مكانها وتقبل اللمس.
+class _Photo extends StatelessWidget {
+  final String asset;
+  final VoidCallback onTap;
+  final Widget? child;
+  final AlignmentGeometry at;
+  const _Photo(this.asset, {required this.onTap, this.child, this.at = AlignmentDirectional.bottomStart});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        child: Ink.image(
+          image: AssetImage(asset),
+          fit: BoxFit.cover,
+          child: InkWell(onTap: onTap, child: Align(alignment: at, child: child)),
+        ),
+      );
+}
+
+/// قطعة أولى كبيرة ثم البقية بجانبها أو تحتها.
+class _Mosaic extends StatelessWidget {
+  final List<Item> items;
+  final bool wide;
+  const _Mosaic(this.items, {required this.wide});
+
+  static const _gap = 3.0;
+
+  Widget _tile(BuildContext context, Item x, {bool big = false}) => _Photo(
+        x.photo,
+        onTap: () => go(context, ItemScreen(x)),
+        child: Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 16, 4),
+          decoration: BoxDecoration(
+            color: C.bg,
+            borderRadius: const BorderRadiusDirectional.only(topEnd: Radius.circular(14)),
+          ),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(Store.i.activeBookingFor(x.id) == null ? x.name : '${x.name} · محجوزة',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: big ? 22 : 17, height: 1.2)),
+            Text(_price(Store.i.priceOf(x)), style: TextStyle(fontSize: big ? 20 : 16, height: 1.2)),
+          ]),
+        ),
+      );
+
+  Widget _pair(BuildContext context, List<Item> two) => Row(children: [
+        Expanded(child: _tile(context, two.first)),
+        if (two.length > 1) ...[const SizedBox(width: _gap), Expanded(child: _tile(context, two[1]))],
+      ]);
+
+  @override
+  Widget build(BuildContext context) {
+    final rest = items.skip(1).take(wide ? 4 : 6).toList();
+    final pairs = [for (var k = 0; k < rest.length; k += 2) rest.sublist(k, min(k + 2, rest.length))];
+    final first = _tile(context, items.first, big: true);
+    if (!wide) {
+      return Column(children: [
+        SizedBox(height: 270, child: first),
+        for (final p in pairs) ...[const SizedBox(height: _gap), SizedBox(height: 200, child: _pair(context, p))],
+      ]);
+    }
+    return SizedBox(
+      height: 520,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(child: first),
+        if (pairs.isNotEmpty) ...[
+          const SizedBox(width: _gap),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (var k = 0; k < pairs.length; k++) ...[
+                if (k > 0) const SizedBox(height: _gap),
+                Expanded(child: _pair(context, pairs[k])),
+              ],
+            ]),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// المتاجر الأقرب: آخر قسم بالرئيسية.
+class _NearShops extends StatelessWidget {
+  final bool wide;
+  const _NearShops({required this.wide});
+
+  Widget _shop(BuildContext context, Shop s) => Material(
+        color: C.card,
+        child: InkWell(
+          onTap: () => go(context, ShopScreen(s)),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: wide ? 24 : 20, vertical: 14),
+            child: Row(children: [
+              ShopLogo(s, size: 52),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(s.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                  Text('${s.area} · ★ ${Store.i.rating(s).toStringAsFixed(1)}',
+                      style: TextStyle(color: C.label, fontSize: 15)),
+                ]),
+              ),
+              Text('${s.distanceKm} كم', style: TextStyle(color: C.gold, fontSize: 20, fontWeight: FontWeight.w800)),
+            ]),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     final st = Store.i;
-    final near = [...st.shops]..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
-    final featured = st.items.where((x) => x.featured).toList();
-    final fresh = st.items.where((x) => x.isNew).toList();
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-      Row(children: [
-        const ShineLogo(size: 44),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('مرحبًا${st.user == null ? '' : ' ${st.user!.name}'} 👋 · ${st.user?.city ?? 'دمشق'}',
-                style: TextStyle(color: C.label, fontSize: 12)),
-            const Text('Gold Market', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-          ]),
-        ),
-        IconButton(
-          onPressed: () => toast(context, 'لا توجد إشعارات جديدة'),
-          icon: const Icon(Icons.notifications_none_rounded),
-          style: IconButton.styleFrom(side: BorderSide(color: C.outline)),
-        ),
-      ]),
-      const SizedBox(height: 12),
-      GestureDetector(
-        onTap: () => go(context, const SearchScreen()),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-          decoration: BoxDecoration(
-              color: C.card2, borderRadius: BorderRadius.circular(99), border: Border.all(color: C.edge)),
-          child: Row(children: [
-            Icon(Icons.search, color: C.label, size: 20),
-            SizedBox(width: 8),
-            Text('ابحث عن خاتم أو متجر أو عيار…', style: TextStyle(color: C.label, fontSize: 13)),
-          ]),
-        ),
-      ),
-      const SizedBox(height: 12),
-      CardBox(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Row(children: [
-            Expanded(child: Text('سعر الذهب الآن', style: TextStyle(fontWeight: FontWeight.w700))),
-            Tag('● مباشر'),
-          ]),
-          const SizedBox(height: 10),
-          Row(children: [
-            _price(money(cur(st.avgGram(21))), 'عيار 21'),
-            const SizedBox(width: 8),
-            _price(money(cur(st.avgGram(18))), 'عيار 18'),
-            const SizedBox(width: 8),
-            _price('\$${money(kOunceUsd, decimals: 0)}', 'الأونصة'),
-          ]),
-          const SizedBox(height: 6),
-          Text('متوسط سعر الغرام لدى المتاجر ($kCurrency)', style: TextStyle(color: C.label, fontSize: 11)),
+    final near = st.nearShops.take(wide ? 4 : 3).toList();
+    final side = wide ? 48.0 : 20.0;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: EdgeInsets.fromLTRB(side, 30, side, 12),
+        child: Row(children: [
+          const Expanded(
+              child: Text('المتاجر الأقرب إليك', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800))),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(shape: const StadiumBorder(), foregroundColor: C.gold),
+            onPressed: () => pickLocation(context),
+            child: Text(rangeLabel(st.range), style: const TextStyle(fontFamily: kFont, fontSize: 16)),
+          ),
         ]),
       ),
-      const SizedBox(height: 12),
-      Wrap(spacing: 6, runSpacing: 6, children: [
-        for (final c in Category.values)
-          Pill(c.label, icon: c.icon, onTap: () => go(context, SearchScreen(category: c))),
-      ]),
-      SectionTitle('متاجر قريبة منك', action: 'الكل', onAction: onAllShops),
-      for (final s in near.take(3)) ShopTile(s),
-      const SectionTitle('قطع مميزة', action: 'إعلان'),
-      ItemGrid(featured, showShop: true),
-      const SectionTitle('وصل حديثًا'),
-      ItemGrid(fresh, showShop: true),
+      if (near.isEmpty)
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: side, vertical: 12),
+          child: Text('لا توجد متاجر ضمن هذا المدى. وسّع المدى أو غيّر المدينة.',
+              style: TextStyle(color: C.label, fontSize: 17)),
+        )
+      else
+        for (var i = 0; i < near.length; i += wide ? 2 : 1)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: wide
+                ? Row(children: [
+                    Expanded(child: _shop(context, near[i])),
+                    const SizedBox(width: 3),
+                    Expanded(child: i + 1 < near.length ? _shop(context, near[i + 1]) : const SizedBox()),
+                  ])
+                : _shop(context, near[i]),
+          ),
+      const SizedBox(height: 24),
     ]);
   }
+}
 
-  Widget _price(String v, String k) => Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 9),
-          decoration: BoxDecoration(color: C.card2, borderRadius: BorderRadius.circular(14)),
-          child: Column(children: [
-            FittedBox(child: Text(v, style: TextStyle(color: C.gold, fontWeight: FontWeight.w700, fontSize: 15))),
-            Text(k, style: TextStyle(color: C.label, fontSize: 11)),
-          ]),
+/// متوسط سعر الغرام لدى المتاجر.
+class _Rates extends StatelessWidget {
+  final double side;
+  const _Rates({required this.side});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        color: C.card,
+        padding: EdgeInsets.symmetric(horizontal: side, vertical: 12),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 16,
+          children: [
+            for (final k in [21, 18, 24])
+              Text.rich(TextSpan(text: 'غرام $k  ', children: [
+                TextSpan(text: _price(Store.i.avgGram(k)), style: const TextStyle(fontWeight: FontWeight.w800)),
+              ])),
+          ],
         ),
       );
+}
+
+class _Occasions extends StatelessWidget {
+  final bool wide;
+  const _Occasions({required this.wide});
+
+  Widget _tile(BuildContext context, String label, String asset, Category c) => _Photo(
+        asset,
+        at: AlignmentDirectional.bottomStart,
+        onTap: () => go(context, SearchScreen(category: c)),
+        child: Container(
+          margin: const EdgeInsets.all(12),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 5),
+          decoration: BoxDecoration(color: C.card, borderRadius: BorderRadius.circular(99)),
+          child: Text(label, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final wedding = _tile(context, 'زواج', 'assets/demo/i14.jpg', Category.sets);
+    final gift = _tile(context, 'هدية', 'assets/demo/i8.jpg', Category.earrings);
+    final saving = _tile(context, 'ادخار', 'assets/demo/i5.jpg', Category.coins);
+    return SizedBox(
+      height: wide ? 380 : 340,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(flex: 4, child: wedding),
+        const SizedBox(width: 3),
+        if (wide) ...[
+          Expanded(flex: 3, child: gift),
+          const SizedBox(width: 3),
+          Expanded(flex: 4, child: saving),
+        ] else
+          Expanded(
+            flex: 3,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Expanded(child: gift),
+              const SizedBox(height: 3),
+              Expanded(child: saving),
+            ]),
+          ),
+      ]),
+    );
+  }
+}
+
+class _FreshPiece extends StatelessWidget {
+  final Item item;
+  const _FreshPiece(this.item);
+
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox.expand(child: _Photo(item.photo, onTap: () => go(context, ItemScreen(item)))),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(item.name,
+            maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+        Text('عيار ${item.karat}، ${grams(item.weight)} غ', style: TextStyle(color: C.label, fontSize: 15)),
+        Text(_price(Store.i.priceOf(item)), style: const TextStyle(fontSize: 16)),
+      ]);
+}
+
+/// مقبض المنزلق كما في المعاينة: دائرة بيضاء بحلقة وردية.
+class _RingThumb extends SliderComponentShape {
+  const _RingThumb();
+  @override
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) => const Size.square(32);
+  @override
+  void paint(PaintingContext context, Offset center,
+      {required Animation<double> activationAnimation,
+      required Animation<double> enableAnimation,
+      required bool isDiscrete,
+      required TextPainter labelPainter,
+      required RenderBox parentBox,
+      required SliderThemeData sliderTheme,
+      required TextDirection textDirection,
+      required double value,
+      required double textScaleFactor,
+      required Size sizeWithOverflow}) {
+    context.canvas.drawCircle(center, 16, Paint()..color = C.thumbRing);
+    context.canvas.drawCircle(center, 8, Paint()..color = Colors.white);
+  }
 }

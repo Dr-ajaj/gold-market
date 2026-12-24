@@ -6,6 +6,7 @@ import 'theme.dart';
 import 'lock/lock_ui.dart';
 import 'tools_screen.dart';
 import 'widgets.dart';
+import 'location_sheet.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -78,6 +79,7 @@ class AccountScreen extends StatelessWidget {
           _sw('إشعارات القطع الجديدة', st.notifyNewItems, (v) => st.setNotify(items: v)),
           _sw('إشعارات الحجوزات', st.notifyBookings, (v) => st.setNotify(book: v)),
           _sw('المظهر الفاتح', st.light, st.setLight),
+          _row('المدينة والمدى', '${st.city} · ${rangeLabel(st.range)}', () => pickLocation(context)),
           _row('العملة', st.currency.name, () => _pickCurrency(context)),
           _row('الأمان', '›', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityScreen()))),
           _row('اللغة', 'العربية', () => toast(context, 'ستتوفر الإنجليزية لاحقًا')),
@@ -278,7 +280,7 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
     if (code.text.trim().length != 4) return toast(context, 'الرمز مكوّن من 4 أرقام');
-    Store.i.login(name.text.trim().isEmpty ? 'عميل' : name.text.trim(), phone.text.trim(), 'دمشق');
+    Store.i.login(name.text.trim().isEmpty ? 'عميل' : name.text.trim(), phone.text.trim(), 'الرياض');
     Navigator.pop(context, true);
   }
 }

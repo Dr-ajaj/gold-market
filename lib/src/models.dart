@@ -66,6 +66,9 @@ class Item {
   final double weight, makingPerGram;
   final bool isNew, featured;
 
+  /// صورة وضع التجربة.
+  String get photo => 'assets/demo/$id.jpg';
+
   const Item({
     required this.id,
     required this.shopId,

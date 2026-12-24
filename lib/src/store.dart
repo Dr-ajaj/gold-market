@@ -21,8 +21,30 @@ class Store extends ChangeNotifier {
   final List<Review> reviews = [];
   bool notifyNewItems = true;
   bool notifyBookings = true;
-  Currency currency = currencies.first;
-  bool light = false;
+  Currency currency = currencies[1];
+  bool light = true;
+
+  /// المدينة المختارة ومدى البحث عن المتاجر بالكيلومتر (بلا مدى = الكل).
+  String? _city;
+  double? range;
+  String get city => _city ?? user?.city ?? 'الرياض';
+  List<String> get cities => {city, for (final s in shops) s.city}.toList();
+  void setCity(String v) {
+    _city = v;
+    notifyListeners();
+  }
+
+  void setRange(double? v) {
+    range = v;
+    notifyListeners();
+  }
+
+  /// متاجر المدينة ضمن المدى، الأقرب أولًا.
+  List<Shop> get nearShops => shops.where((s) => s.city == city && (range == null || s.distanceKm <= range!)).toList()
+    ..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+
+  /// ميزانية الرئيسية (بأساس الليرة السورية)، تبقى عند تبديل المظهر.
+  double? budget;
 
   void setCurrency(Currency c) {
     currency = c;
@@ -58,6 +80,7 @@ class Store extends ChangeNotifier {
 
   void login(String name, String phone, String city) {
     user = AppUser(name: name, phone: phone, city: city);
+    _city = null;
     notifyListeners();
   }
 
