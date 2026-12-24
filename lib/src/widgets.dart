@@ -5,6 +5,7 @@ import 'models.dart';
 import 'shop_screen.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'l10n.dart';
 
 void go(BuildContext c, Widget w) =>
     Navigator.of(c).push(MaterialPageRoute(builder: (_) => w));
@@ -194,14 +195,14 @@ class ShopTile extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
                   Flexible(child: Text(shop.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15))),
-                  if (shop.verified) ...[const SizedBox(width: 6), const Tag('موثّق ✓')],
+                  if (shop.verified) ...[const SizedBox(width: 6), Tag(tr('موثّق ✓'))],
                 ]),
                 const SizedBox(height: 2),
-                Text('${shop.area} · ${shop.distanceKm} كم · ★ ${Store.i.rating(shop).toStringAsFixed(1)}',
+                Text(tr('{0} · {1} كم · ★ {2}', [shop.area, shop.distanceKm, Store.i.rating(shop).toStringAsFixed(1)]),
                     style: TextStyle(color: C.label, fontSize: 12)),
               ]),
             ),
-            Icon(Icons.chevron_left, color: C.label),
+            Icon(Store.i.lang == 'en' ? Icons.chevron_right : Icons.chevron_left, color: C.label),
           ]),
         ),
       );
@@ -241,14 +242,14 @@ class ItemCard extends StatelessWidget {
             ),
           ),
           if (item.isNew || booked)
-            Positioned(top: 8, right: 8, child: booked ? const Tag.warn('محجوزة') : const Tag('جديد')),
+            Positioned(top: 8, right: 8, child: booked ? Tag.warn(tr('محجوزة')) : Tag(tr('جديد'))),
         ]),
         Padding(
           padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${item.name} ${item.karat}',
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
-            Text(showShop ? '${grams(item.weight)}غ · ${st.shop(item.shopId).name}' : '${grams(item.weight)}غ',
+            Text(showShop ? tr('{0}غ · {1}', [grams(item.weight), st.shop(item.shopId).name]) : tr('{0}غ', [grams(item.weight)]),
                 maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: C.label, fontSize: 11)),
             const SizedBox(height: 3),
             Text(money(cur(st.priceOf(item))),
@@ -270,7 +271,7 @@ class ItemGrid extends StatelessWidget {
     if (items.isEmpty) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: Text('لا توجد قطع هنا بعد', style: TextStyle(color: C.label))),
+        child: Center(child: Text(tr('لا توجد قطع هنا بعد'), style: TextStyle(color: C.label))),
       );
     }
     return GridView.builder(
@@ -291,7 +292,7 @@ class DemoBanner extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 4),
         color: C.warnBg,
-        child: Text('وضع تجربة · كل البيانات وهمية',
+        child: Text(tr('وضع تجربة · كل البيانات وهمية'),
             textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: C.warn)),
       );
 }

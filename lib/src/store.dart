@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
 import 'demo_data.dart';
 import 'models.dart';
+import 'prefs.dart';
+import 'l10n.dart';
 
 /// حالة التطبيق بوضع التجربة (بالذاكرة بس). لما ينربط السيرفر، هاد الملف
 /// بس بيتبدّل بموصل، والشاشات بتضل متل ما هي.
@@ -31,6 +34,7 @@ class Store extends ChangeNotifier {
   List<String> get cities => {city, for (final s in shops) s.city}.toList();
   void setCity(String v) {
     _city = v;
+    _savePrefs();
     notifyListeners();
   }
 
@@ -48,6 +52,46 @@ class Store extends ChangeNotifier {
 
   void setCurrency(Currency c) {
     currency = c;
+    _savePrefs();
+    notifyListeners();
+  }
+
+  /// لغة الواجهة المختارة (ar أو en).
+  String lang = 'ar';
+
+  /// تظهر شاشة البداية حتى يضغط العميل «التالي» أول مرة.
+  bool firstRun = false;
+
+  Future<void> loadPrefs() async {
+    try {
+      final raw = await readPrefs();
+      if (raw == null) {
+        firstRun = true;
+        return;
+      }
+      final m = jsonDecode(raw) as Map;
+      lang = m['lang'] == 'en' ? 'en' : 'ar';
+      currency = currencies.firstWhere((c) => c.code == m['currency'], orElse: () => currency);
+      _city = m['city'] as String?;
+    } on Object {
+      firstRun = true;
+    }
+  }
+
+  void _savePrefs() {
+    if (firstRun) return;
+    unawaited(writePrefs(jsonEncode({'lang': lang, 'currency': currency.code, 'city': city})));
+  }
+
+  void setLang(String v) {
+    lang = v;
+    _savePrefs();
+    notifyListeners();
+  }
+
+  void finishFirstRun() {
+    firstRun = false;
+    _savePrefs();
     notifyListeners();
   }
 
@@ -194,8 +238,11 @@ class Store extends ChangeNotifier {
 /// وبتتحوّل عبر الدولار. أسعار الصرف هون ثابتة للتجربة بس؛ لما ينربط السيرفر
 /// بتجي من القاعدة.
 class Currency {
-  const Currency(this.code, this.name, this.symbol, this.perUsd, this.decimals);
-  final String code, name, symbol;
+  const Currency(this.code, this._name, this._symbol, this.perUsd, this.decimals);
+  final String _name, _symbol;
+  String get name => tr(_name);
+  String get symbol => tr(_symbol);
+  final String code;
   final double perUsd;
   final int decimals;
 }

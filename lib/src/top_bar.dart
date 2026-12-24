@@ -5,6 +5,7 @@ import 'shine_logo.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 /// العرض الذي تبدأ عنده واجهة الكمبيوتر.
 const kWide = 900.0;
@@ -18,22 +19,22 @@ class HeaderActions extends StatelessWidget {
     final st = Store.i;
     return Row(mainAxisSize: MainAxisSize.min, children: [
       IconButton(
-        tooltip: st.light ? 'المظهر الغامق' : 'المظهر الفاتح',
+        tooltip: st.light ? tr('المظهر الغامق') : tr('المظهر الفاتح'),
         onPressed: () => st.setLight(!st.light),
         color: C.onBrand,
         iconSize: 22,
         icon: Icon(st.light ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
       ),
       IconButton(
-        tooltip: 'بحث',
+        tooltip: tr('بحث'),
         onPressed: () => go(context, const SearchScreen()),
         color: C.onBrand,
         iconSize: 22,
         icon: const Icon(Icons.search),
       ),
       IconButton(
-        tooltip: 'الإشعارات',
-        onPressed: () => toast(context, 'لا توجد إشعارات جديدة'),
+        tooltip: tr('الإشعارات'),
+        onPressed: () => toast(context, tr('لا توجد إشعارات جديدة')),
         color: C.onBrand,
         iconSize: 22,
         icon: const Icon(Icons.notifications_none_rounded),
@@ -60,7 +61,7 @@ class HeaderCity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(Store.i.city, style: const TextStyle(color: C.onBrandSoft, fontSize: 17));
+      Text(tr(Store.i.city), style: const TextStyle(color: C.onBrandSoft, fontSize: 17));
 }
 
 /// شريط التنقل العلوي على الشاشات العريضة.

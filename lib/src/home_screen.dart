@@ -11,14 +11,15 @@ import 'store.dart';
 import 'theme.dart';
 import 'top_bar.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 /// عدد القطع بصيغته العربية.
 String piecesLabel(int n) => switch (n) {
-      0 => 'لا توجد قطع بهذا المبلغ',
-      1 => 'قطعة واحدة',
-      2 => 'قطعتان',
-      _ when n % 100 >= 3 && n % 100 <= 10 => '$n قطع',
-      _ => '$n قطعة',
+      0 => tr('لا توجد قطع بهذا المبلغ'),
+      1 => tr('قطعة واحدة'),
+      2 => tr('قطعتان'),
+      _ when n % 100 >= 3 && n % 100 <= 10 => tr('{0} قطع', [n]),
+      _ => tr('{0} قطعة', [n]),
     };
 
 String _price(num syp) => '${money(cur(syp), decimals: 0)} $kCurrency';
@@ -43,7 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final fresh = st.items.where((x) => x.isNew).toList();
     final side = wide ? 48.0 : 20.0;
 
-    final title = Text('كم ميزانيتك؟',
+    final title = Text(tr('كم ميزانيتك؟'),
         style: TextStyle(
             color: wide ? C.onBrand : C.onBrandSoft,
             fontSize: wide ? 52 : 22,
@@ -108,9 +109,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       if (fit.isNotEmpty) _Mosaic(fit, wide: wide),
       _Rates(side: side),
-      _heading('لأي مناسبة؟', side),
+      _heading(tr('لأي مناسبة؟'), side),
       _Occasions(wide: wide),
-      _heading('قطع وصلت اليوم', side),
+      _heading(tr('قطع وصلت اليوم'), side),
       Padding(
         padding: EdgeInsets.fromLTRB(side, 0, side, 28),
         child: GridView.count(
@@ -169,7 +170,7 @@ class _Mosaic extends StatelessWidget {
             borderRadius: const BorderRadiusDirectional.only(topEnd: Radius.circular(14)),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(Store.i.activeBookingFor(x.id) == null ? x.name : '${x.name} · محجوزة',
+            Text(Store.i.activeBookingFor(x.id) == null ? x.name : tr('{0} · محجوزة', [x.name]),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontWeight: FontWeight.w800, fontSize: big ? 22 : 17, height: 1.2)),
@@ -238,7 +239,7 @@ class _NearShops extends StatelessWidget {
                       style: TextStyle(color: C.label, fontSize: 15)),
                 ]),
               ),
-              Text('${s.distanceKm} كم', style: TextStyle(color: C.gold, fontSize: 20, fontWeight: FontWeight.w800)),
+              Text(tr('{0} كم', [s.distanceKm]), style: TextStyle(color: C.gold, fontSize: 20, fontWeight: FontWeight.w800)),
             ]),
           ),
         ),
@@ -253,8 +254,8 @@ class _NearShops extends StatelessWidget {
       Padding(
         padding: EdgeInsets.fromLTRB(side, 30, side, 12),
         child: Row(children: [
-          const Expanded(
-              child: Text('المتاجر الأقرب إليك', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800))),
+          Expanded(
+              child: Text(tr('المتاجر الأقرب إليك'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800))),
           OutlinedButton(
             style: OutlinedButton.styleFrom(shape: const StadiumBorder(), foregroundColor: C.gold),
             onPressed: () => pickLocation(context),
@@ -265,7 +266,7 @@ class _NearShops extends StatelessWidget {
       if (near.isEmpty)
         Padding(
           padding: EdgeInsets.symmetric(horizontal: side, vertical: 12),
-          child: Text('لا توجد متاجر ضمن هذا المدى. وسّع المدى أو غيّر المدينة.',
+          child: Text(tr('لا توجد متاجر ضمن هذا المدى. وسّع المدى أو غيّر المدينة.'),
               style: TextStyle(color: C.label, fontSize: 17)),
         )
       else
@@ -299,7 +300,7 @@ class _Rates extends StatelessWidget {
           spacing: 16,
           children: [
             for (final k in [21, 18, 24])
-              Text.rich(TextSpan(text: 'غرام $k  ', children: [
+              Text.rich(TextSpan(text: tr('غرام {0}  ', [k]), children: [
                 TextSpan(text: _price(Store.i.avgGram(k)), style: const TextStyle(fontWeight: FontWeight.w800)),
               ])),
           ],
@@ -325,9 +326,9 @@ class _Occasions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final wedding = _tile(context, 'زواج', 'assets/demo/i14.jpg', Category.sets);
-    final gift = _tile(context, 'هدية', 'assets/demo/i8.jpg', Category.earrings);
-    final saving = _tile(context, 'ادخار', 'assets/demo/i5.jpg', Category.coins);
+    final wedding = _tile(context, tr('زواج'), 'assets/demo/i14.jpg', Category.sets);
+    final gift = _tile(context, tr('هدية'), 'assets/demo/i8.jpg', Category.earrings);
+    final saving = _tile(context, tr('ادخار'), 'assets/demo/i5.jpg', Category.coins);
     return SizedBox(
       height: wide ? 380 : 340,
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -366,7 +367,7 @@ class _FreshPiece extends StatelessWidget {
         const SizedBox(height: 8),
         Text(item.name,
             maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-        Text('عيار ${item.karat}، ${grams(item.weight)} غ', style: TextStyle(color: C.label, fontSize: 15)),
+        Text(tr('عيار {0}، {1} غ', [item.karat, grams(item.weight)]), style: TextStyle(color: C.label, fontSize: 15)),
         Text(_price(Store.i.priceOf(item)), style: const TextStyle(fontSize: 16)),
       ]);
 }

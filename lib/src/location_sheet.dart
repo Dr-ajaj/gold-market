@@ -2,10 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import 'store.dart';
 import 'theme.dart';
+import 'l10n.dart';
 
 const _ranges = <double?>[1, 2, 5, 10, null];
 
-String rangeLabel(double? r) => r == null ? 'كل المدينة' : 'ضمن ${r.toInt()} كم';
+String rangeLabel(double? r) => r == null ? tr('كل المدينة') : tr('ضمن {0} كم', [r.toInt()]);
 
 /// اختيار المدينة ومدى المتاجر القريبة.
 void pickLocation(BuildContext context) => showModalBottomSheet<void>(
@@ -31,12 +32,12 @@ void pickLocation(BuildContext context) => showModalBottomSheet<void>(
           return Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              head('المدينة'),
+              head(tr('المدينة')),
               Wrap(spacing: 8, runSpacing: 8, children: [
-                for (final c in st.cities) chip(c, c == st.city, () => st.setCity(c)),
+                for (final c in st.cities) chip(tr(c), c == st.city, () => st.setCity(c)),
               ]),
               const SizedBox(height: 10),
-              head('المدى'),
+              head(tr('المدى')),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 for (final r in _ranges) chip(rangeLabel(r), r == st.range, () => st.setRange(r)),
               ]),

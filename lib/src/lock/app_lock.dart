@@ -5,6 +5,7 @@ import 'package:local_auth/local_auth.dart';
 
 import 'lock_store.dart';
 import 'sha256.dart';
+import '../l10n.dart';
 
 enum BiometricKind { face, fingerprint }
 
@@ -99,7 +100,7 @@ class AppLockController extends ChangeNotifier {
   Future<bool> setBiometric(BiometricKind kind, bool on) async {
     if (on) {
       _busy = true;
-      final ok = await _bio.authenticate('تأكيد تفعيل القفل بالبصمة');
+      final ok = await _bio.authenticate(tr('تأكيد تفعيل القفل بالبصمة'));
       _busy = false;
       if (!ok) return false;
     }
@@ -141,7 +142,7 @@ class AppLockController extends ChangeNotifier {
   Future<bool> unlockWithBiometric() async {
     if (!_config.biometric) return false;
     _busy = true;
-    final ok = await _bio.authenticate('فتح التطبيق');
+    final ok = await _bio.authenticate(tr('فتح التطبيق'));
     _busy = false;
     if (ok) _unlock();
     return ok;

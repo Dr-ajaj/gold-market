@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
@@ -19,12 +20,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     final items = st.items.where((x) => st.favItems.contains(x.id)).toList();
     final followed = st.shops.where((s) => st.followShops.contains(s.id)).toList();
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-      const Text('المفضلة', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+      Text(tr('المفضلة'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       const SizedBox(height: 12),
       Row(children: [
-        Pill('القطع (${items.length})', on: !shops, onTap: () => setState(() => shops = false)),
+        Pill(tr('القطع ({0})', [items.length]), on: !shops, onTap: () => setState(() => shops = false)),
         const SizedBox(width: 6),
-        Pill('متاجر أتابعها (${followed.length})', on: shops, onTap: () => setState(() => shops = true)),
+        Pill(tr('متاجر أتابعها ({0})', [followed.length]), on: shops, onTap: () => setState(() => shops = true)),
       ]),
       const SizedBox(height: 14),
       if (!shops) ItemGrid(items, showShop: true),
@@ -34,7 +35,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           Padding(
             padding: EdgeInsets.symmetric(vertical: 40),
             child: Center(
-                child: Text('تابع متجرًا ليصلك إشعار بقطعه الجديدة', style: TextStyle(color: C.label))),
+                child: Text(tr('تابع متجرًا ليصلك إشعار بقطعه الجديدة'), style: TextStyle(color: C.label))),
           ),
       ],
     ]);
