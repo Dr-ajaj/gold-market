@@ -42,12 +42,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final side = wide ? 48.0 : 20.0;
 
     final title = Text('كم ميزانيتك؟',
-        style: TextStyle(color: C.onBrand, fontSize: wide ? 52 : 36, fontWeight: FontWeight.w800, height: 1.1));
+        style: TextStyle(
+            color: wide ? C.onBrand : C.onBrandSoft,
+            fontSize: wide ? 52 : 22,
+            fontWeight: wide ? FontWeight.w800 : FontWeight.w400,
+            height: 1.1));
     final amount = Text.rich(
       TextSpan(text: money(cur(budget), decimals: 0), children: [
-        TextSpan(text: ' $kCurrency', style: TextStyle(fontSize: wide ? 30 : 24, fontWeight: FontWeight.w700)),
+        TextSpan(text: ' $kCurrency', style: TextStyle(fontSize: wide ? 30 : 20, fontWeight: FontWeight.w700)),
       ]),
-      style: TextStyle(color: C.onBrand, fontSize: wide ? 76 : 54, fontWeight: FontWeight.w800, height: 1.15),
+      style: TextStyle(color: C.onBrand, fontSize: wide ? 76 : 44, fontWeight: FontWeight.w800, height: 1.15),
     );
     final slider = Column(children: [
       SliderTheme(
@@ -57,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
           inactiveTrackColor: C.track,
           thumbColor: Colors.white,
           overlayColor: C.thumbRing.withValues(alpha: .25),
-          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 15),
+          thumbShape: const _RingThumb(),
         ),
         child: Slider(
           value: budget,
@@ -291,4 +295,26 @@ class _FreshPiece extends StatelessWidget {
         Text('عيار ${item.karat}، ${grams(item.weight)} غ', style: TextStyle(color: C.label, fontSize: 15)),
         Text(_price(Store.i.priceOf(item)), style: const TextStyle(fontSize: 16)),
       ]);
+}
+
+/// مقبض المنزلق كما في المعاينة: دائرة بيضاء بحلقة وردية.
+class _RingThumb extends SliderComponentShape {
+  const _RingThumb();
+  @override
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) => const Size.square(32);
+  @override
+  void paint(PaintingContext context, Offset center,
+      {required Animation<double> activationAnimation,
+      required Animation<double> enableAnimation,
+      required bool isDiscrete,
+      required TextPainter labelPainter,
+      required RenderBox parentBox,
+      required SliderThemeData sliderTheme,
+      required TextDirection textDirection,
+      required double value,
+      required double textScaleFactor,
+      required Size sizeWithOverflow}) {
+    context.canvas.drawCircle(center, 16, Paint()..color = C.thumbRing);
+    context.canvas.drawCircle(center, 8, Paint()..color = Colors.white);
+  }
 }

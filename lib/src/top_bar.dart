@@ -21,18 +21,21 @@ class HeaderActions extends StatelessWidget {
         tooltip: st.light ? 'المظهر الغامق' : 'المظهر الفاتح',
         onPressed: () => st.setLight(!st.light),
         color: C.onBrand,
+        iconSize: 22,
         icon: Icon(st.light ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
       ),
       IconButton(
         tooltip: 'بحث',
         onPressed: () => go(context, const SearchScreen()),
         color: C.onBrand,
+        iconSize: 22,
         icon: const Icon(Icons.search),
       ),
       IconButton(
         tooltip: 'الإشعارات',
         onPressed: () => toast(context, 'لا توجد إشعارات جديدة'),
         color: C.onBrand,
+        iconSize: 22,
         icon: const Icon(Icons.notifications_none_rounded),
       ),
     ]);
@@ -41,14 +44,23 @@ class HeaderActions extends StatelessWidget {
 
 /// شعار التطبيق واسم المدينة.
 class HeaderBrand extends StatelessWidget {
-  const HeaderBrand({super.key});
+  final bool city;
+  final double size;
+  const HeaderBrand({super.key, this.city = true, this.size = 42});
 
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        const ShineLogo(size: 40),
-        const SizedBox(width: 10),
-        Text(Store.i.user?.city ?? 'دمشق', style: const TextStyle(color: C.onBrandSoft, fontSize: 17)),
+        ShineLogo(size: size, bare: true),
+        if (city) ...[const SizedBox(width: 12), const HeaderCity()],
       ]);
+}
+
+class HeaderCity extends StatelessWidget {
+  const HeaderCity({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(Store.i.user?.city ?? 'دمشق', style: const TextStyle(color: C.onBrandSoft, fontSize: 17));
 }
 
 /// شريط التنقل العلوي على الشاشات العريضة.
@@ -63,7 +75,7 @@ class TopNav extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 12),
           child: Row(children: [
-            const HeaderBrand(),
+            const HeaderBrand(city: false, size: 50),
             const SizedBox(width: 32),
             Expanded(
               child: Wrap(spacing: 8, children: [
@@ -82,6 +94,8 @@ class TopNav extends StatelessWidget {
                   ),
               ]),
             ),
+            const HeaderCity(),
+            const SizedBox(width: 20),
             const HeaderActions(),
           ]),
         ),

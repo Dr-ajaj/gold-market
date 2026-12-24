@@ -13,9 +13,12 @@ class ShineLogo extends StatefulWidget {
   final Duration every;
   final Duration runTime;
   final Duration delay;
+  /// الحرف وحده بلا مربع الأيقونة (رأس الصفحة).
+  final bool bare;
   const ShineLogo({
     super.key,
     required this.size,
+    this.bare = false,
     this.loop = true,
     this.every = const Duration(seconds: 6),
     this.runTime = const Duration(milliseconds: 2200),
@@ -62,11 +65,14 @@ class _ShineLogoState extends State<ShineLogo> with SingleTickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     final s = widget.size;
-    const icon = Image(image: AssetImage('assets/brand/icon.png'), fit: BoxFit.cover);
+    final Widget icon = widget.bare
+        ? const Opacity(
+            opacity: .8, child: Image(image: AssetImage('assets/brand/stroke.png'), fit: BoxFit.cover))
+        : const Image(image: AssetImage('assets/brand/icon.png'), fit: BoxFit.cover);
     return SizedBox.square(
       dimension: s,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(s * 0.22),
+        borderRadius: BorderRadius.circular(widget.bare ? 0 : s * 0.22),
         child: AnimatedBuilder(
           animation: _c,
           builder: (context, _) {
