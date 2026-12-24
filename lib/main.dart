@@ -17,11 +17,11 @@ import 'src/widgets.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Store.i.loadPrefs();
-  runApp(const GoldMarketApp());
+  runApp(const AurelianApp());
 }
 
-class GoldMarketApp extends StatelessWidget {
-  const GoldMarketApp({super.key});
+class AurelianApp extends StatelessWidget {
+  const AurelianApp({super.key});
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -30,7 +30,7 @@ class GoldMarketApp extends StatelessWidget {
           C.light = Store.i.light;
           return MaterialApp(
             key: ValueKey(C.light),
-            title: 'Gold Market',
+            title: 'Aurelian',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
         locale: const Locale('ar'),
