@@ -15,9 +15,7 @@ const _en = {
   'أهلًا بك': 'Welcome',
   'العملة': 'Currency',
   'المدينة': 'City',
-  'تغيير': 'Change',
   'التالي': 'Next',
-  'يمكنك تغيير ذلك لاحقًا من الإعدادات': 'You can change this later in Settings',
   'الريال السعودي': 'Saudi riyal',
   'الليرة السورية': 'Syrian pound',
   'الدينار الكويتي': 'Kuwaiti dinar',
@@ -55,14 +53,14 @@ class FirstRunScreen extends StatelessWidget {
                           child: ConstrainedBox(
                             constraints: BoxConstraints(minHeight: box.maxHeight),
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 120, 20, 16),
+                              padding: const EdgeInsets.fromLTRB(34, 120, 34, 24),
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
                                   Text(t('أهلًا بك'),
                                       style: const TextStyle(
-                                          fontSize: 28, fontWeight: FontWeight.w800, color: _ink)),
+                                          fontSize: 24, fontWeight: FontWeight.w700, color: _ink)),
                                   const _Label('اللغة  ·  Language'),
                                   Row(textDirection: TextDirection.rtl, children: [
                                     Expanded(child: _Lang('العربية', !en, () => st.setLang('ar'))),
@@ -72,7 +70,7 @@ class FirstRunScreen extends StatelessWidget {
                                   _Label(t('العملة')),
                                   _Field(
                                     money(st.currency),
-                                    '${t('تغيير')} ${en ? '›' : '‹'}',
+                                    en ? '›' : '‹',
                                     () => _pick(context, [
                                       for (final c in currencies)
                                         (money(c), c == st.currency, () => st.setCurrency(c)),
@@ -81,27 +79,23 @@ class FirstRunScreen extends StatelessWidget {
                                   _Label(t('المدينة')),
                                   _Field(
                                     t(st.city),
-                                    '${t('تغيير')} ${en ? '›' : '‹'}',
+                                    en ? '›' : '‹',
                                     () => _pick(context, [
                                       for (final c in st.cities) (t(c), c == st.city, () => st.setCity(c)),
                                     ]),
                                   ),
-                                  const SizedBox(height: 24),
+                                  const SizedBox(height: 26),
                                   FilledButton(
                                     onPressed: st.finishFirstRun,
                                     style: FilledButton.styleFrom(
                                         backgroundColor: C.brand,
                                         foregroundColor: C.onBrand,
-                                        minimumSize: const Size.fromHeight(56),
+                                        minimumSize: const Size.fromHeight(44),
                                         shape: const StadiumBorder()),
                                     child: Text(t('التالي'),
                                         style: const TextStyle(
-                                            fontFamily: kFont, fontSize: 21, fontWeight: FontWeight.w800)),
+                                            fontFamily: kFont, fontSize: 17, fontWeight: FontWeight.w700)),
                                   ),
-                                  const SizedBox(height: 10),
-                                  Text(t('يمكنك تغيير ذلك لاحقًا من الإعدادات'),
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(fontSize: 13, color: _soft)),
                                 ],
                               ),
                             ),
@@ -186,8 +180,8 @@ class _Label extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 16, 4, 8),
-        child: Text(text, style: const TextStyle(fontSize: 16, color: _soft)),
+        padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
+        child: Text(text, style: const TextStyle(fontSize: 14, color: _soft)),
       );
 }
 
@@ -199,11 +193,11 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
         color: on ? C.brand : const Color(0x8CFFFFFF),
-        shape: StadiumBorder(side: BorderSide(color: on ? C.brand : const Color(0x384B0C1D), width: 1.5)),
+        shape: StadiumBorder(side: BorderSide(color: on ? C.brand : const Color(0x384B0C1D), width: 1)),
         child: InkWell(
           customBorder: const StadiumBorder(),
           onTap: onTap,
-          child: SizedBox(height: 50, child: child),
+          child: SizedBox(height: 40, child: child),
         ),
       );
 }
@@ -219,7 +213,7 @@ class _Lang extends StatelessWidget {
         onTap: onTap,
         child: Center(
           child: Text(text,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: on ? C.onBrand : _ink)),
+              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: on ? C.onBrand : _ink)),
         ),
       );
 }
@@ -232,13 +226,13 @@ class _Field extends StatelessWidget {
   Widget build(BuildContext context) => _Pill(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 22),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
           child: Row(children: [
             Expanded(
               child: Text(value,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _ink)),
+                  style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: _ink)),
             ),
-            Text(action, style: const TextStyle(fontSize: 18, color: Color(0xFF8A3A50))),
+            Text(action, style: const TextStyle(fontSize: 17, color: Color(0xFF8A3A50))),
           ]),
         ),
       );
