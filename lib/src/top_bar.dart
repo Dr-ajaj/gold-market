@@ -1,0 +1,89 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'search_screen.dart';
+import 'shine_logo.dart';
+import 'store.dart';
+import 'theme.dart';
+import 'widgets.dart';
+
+/// العرض الذي تبدأ عنده واجهة الكمبيوتر.
+const kWide = 900.0;
+
+/// المدينة وأزرار القمر والبحث والإشعارات (على خلفية خمرية).
+class HeaderActions extends StatelessWidget {
+  const HeaderActions({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final st = Store.i;
+    return Row(mainAxisSize: MainAxisSize.min, children: [
+      IconButton(
+        tooltip: st.light ? 'المظهر الغامق' : 'المظهر الفاتح',
+        onPressed: () => st.setLight(!st.light),
+        color: C.onBrand,
+        icon: Icon(st.light ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
+      ),
+      IconButton(
+        tooltip: 'بحث',
+        onPressed: () => go(context, const SearchScreen()),
+        color: C.onBrand,
+        icon: const Icon(Icons.search),
+      ),
+      IconButton(
+        tooltip: 'الإشعارات',
+        onPressed: () => toast(context, 'لا توجد إشعارات جديدة'),
+        color: C.onBrand,
+        icon: const Icon(Icons.notifications_none_rounded),
+      ),
+    ]);
+  }
+}
+
+/// شعار التطبيق واسم المدينة.
+class HeaderBrand extends StatelessWidget {
+  const HeaderBrand({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        const ShineLogo(size: 40),
+        const SizedBox(width: 10),
+        Text(Store.i.user?.city ?? 'دمشق', style: const TextStyle(color: C.onBrandSoft, fontSize: 17)),
+      ]);
+}
+
+/// شريط التنقل العلوي على الشاشات العريضة.
+class TopNav extends StatelessWidget {
+  final List<String> tabs;
+  final int current, bookings;
+  const TopNav({super.key, required this.tabs, required this.current, required this.bookings});
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: C.brand,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 12),
+          child: Row(children: [
+            const HeaderBrand(),
+            const SizedBox(width: 32),
+            Expanded(
+              child: Wrap(spacing: 8, children: [
+                for (var k = 0; k < tabs.length; k++)
+                  TextButton(
+                    onPressed: () => tabIndex.value = k,
+                    child: Text(
+                      k == 3 && bookings > 0 ? '${tabs[k]} ($bookings)' : tabs[k],
+                      style: TextStyle(
+                        fontFamily: kFont,
+                        fontSize: 19,
+                        color: k == current ? C.onBrand : C.onBrandSoft,
+                        fontWeight: k == current ? FontWeight.w800 : FontWeight.w400,
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+            const HeaderActions(),
+          ]),
+        ),
+      );
+}

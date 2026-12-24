@@ -171,11 +171,15 @@ class SplashGate extends StatefulWidget {
 }
 
 class _SplashGateState extends State<SplashGate> {
-  bool _done = false;
+  /// مرة واحدة لكل تشغيل، حتى لا تتكرر عند تبديل المظهر.
+  static bool _shown = false;
+  bool _done = _shown;
   @override
   void initState() {
     super.initState();
+    if (_done) return;
     Future.delayed(const Duration(milliseconds: 2700), () {
+      _shown = true;
       if (mounted) setState(() => _done = true);
     });
   }

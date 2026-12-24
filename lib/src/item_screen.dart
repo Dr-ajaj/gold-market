@@ -27,9 +27,10 @@ class ItemScreen extends StatelessWidget {
           body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
             Container(
               height: 230,
+              clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(color: C.card2, borderRadius: BorderRadius.circular(22)),
               child: Stack(alignment: Alignment.center, children: [
-                Icon(item.category.icon, size: 96, color: C.gold),
+                Positioned.fill(child: Image.asset(item.photo, fit: BoxFit.cover)),
                 const Positioned(top: 10, left: 10, child: Pill('فيديو', icon: Icons.play_arrow_rounded)),
                 Positioned(
                   bottom: 12,

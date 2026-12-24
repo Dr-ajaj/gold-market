@@ -173,7 +173,7 @@ class ShopLogo extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(color: shop.logoBg, shape: BoxShape.circle),
         child: Text(shop.initial,
-            style: TextStyle(color: C.gold, fontWeight: FontWeight.w700, fontSize: size * .36)),
+            style: TextStyle(color: const Color(0xFFD4C4A8), fontWeight: FontWeight.w700, fontSize: size * .36)),
       );
 }
 
@@ -226,14 +226,18 @@ class ItemCard extends StatelessWidget {
             height: 104,
             color: C.card2,
             alignment: Alignment.center,
-            child: Icon(item.category.icon, size: 46, color: C.gold),
+            child: Image.asset(item.photo, fit: BoxFit.cover, width: double.infinity, height: 104),
           ),
           Positioned(
             top: 6,
             left: 6,
             child: GestureDetector(
               onTap: () => st.toggleFav(item.id),
-              child: Icon(fav ? Icons.favorite : Icons.favorite_border, size: 20, color: fav ? C.danger : C.label),
+              child: CircleAvatar(
+                radius: 14,
+                backgroundColor: C.card,
+                child: Icon(fav ? Icons.favorite : Icons.favorite_border, size: 18, color: fav ? C.danger : C.label),
+              ),
             ),
           ),
           if (item.isNew || booked)

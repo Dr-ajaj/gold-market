@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// ألوان تطبيق الناس (اقتراح، نفس معاينة 2026-12-19): غامق سادة + رملي ذهبي.
-/// لوحتين: غامق (الأصل) وفاتح. الاختيار من الإعدادات (Store.i.light).
+/// ألوان تطبيق الناس: خمري فاتح (الأصل) وغامق. الاختيار بزر القمر أو من الإعدادات.
 class _P {
   const _P(
     this.bg,
@@ -22,16 +21,17 @@ class _P {
   final Color bg, card, card2, edge, outline, gold, onGold, text, label, ok, okBg, warn, warnBg, danger;
 }
 
+/// الغامق: خلفية شبه سوداء، والإبراز وردي لأن الخمري لا يظهر على الغامق.
 const _dark = _P(
-  Color(0xFF121417),
-  Color(0xFF191C20),
-  Color(0xFF1F2328),
-  Color(0xFF2A2F36),
-  Color(0xFF3A4048),
-  Color(0xFFD4C4A8),
-  Color(0xFF0D1B2A),
-  Color(0xFFE9ECEF),
-  Color(0xFF8C939C),
+  Color(0xFF121012),
+  Color(0xFF1F1B1D),
+  Color(0xFF2A2427),
+  Color(0xFF342C30),
+  Color(0xFF4A3F44),
+  Color(0xFFE2A7B5),
+  Color(0xFF25060F),
+  Color(0xFFF3EDEE),
+  Color(0xFFB3A4A8),
   Color(0xFF7FB38A),
   Color(0xFF2F4A36),
   Color(0xFFD6AE6B),
@@ -39,26 +39,33 @@ const _dark = _P(
   Color(0xFFE07A5F),
 );
 
-/// فاتح سادة (اقتراح للمعاينة): خلفية رملية فاتحة، كروت بيضاء، الذهبي أغمق ليبين.
+/// الفاتح (الأصل): خمري على رمادي فاتح سادة.
 const _light = _P(
-  Color(0xFFF4F1EA),
+  Color(0xFFE7E6E8),
   Color(0xFFFFFFFF),
-  Color(0xFFEFEBE3),
-  Color(0xFFE2DDD3),
-  Color(0xFFC9C3B8),
-  Color(0xFF8A6D3B),
+  Color(0xFFF1F0F2),
+  Color(0xFFD9D6D8),
+  Color(0xFFBFB8BB),
+  Color(0xFF4B0C1D),
   Color(0xFFFFFFFF),
-  Color(0xFF1B1F24),
-  Color(0xFF6B717A),
+  Color(0xFF25060F),
+  Color(0xFF6D565D),
   Color(0xFF2E7D4F),
   Color(0xFFDCEFE2),
   Color(0xFF9A6A12),
   Color(0xFFF6E7C8),
-  Color(0xFFC0492F),
+  Color(0xFFB3261E),
 );
 
 class C {
-  static bool light = false;
+  static bool light = true;
+
+  /// خمري الترويسة والشريط (نفسه بالمظهرين).
+  static const brand = Color(0xFF4B0C1D);
+  static const onBrand = Colors.white;
+  static const onBrandSoft = Color(0xFFDCBCC5);
+  static const track = Color(0xFF8A3A50);
+  static const thumbRing = Color(0xFFE2A7B5);
   static _P get _p => light ? _light : _dark;
   static Color get bg => _p.bg;
   static Color get card => _p.card;
@@ -76,7 +83,7 @@ class C {
   static Color get danger => _p.danger;
 }
 
-const kFont = 'IBM Plex Sans Arabic';
+const kFont = 'Zain';
 
 ThemeData buildTheme() {
   final base = ThemeData(

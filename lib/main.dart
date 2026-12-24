@@ -10,6 +10,7 @@ import 'src/shine_logo.dart';
 import 'src/shops_screen.dart';
 import 'src/store.dart';
 import 'src/theme.dart';
+import 'src/top_bar.dart';
 import 'src/widgets.dart';
 
 void main() => runApp(const GoldMarketApp());
@@ -55,17 +56,23 @@ class Shell extends StatelessWidget {
         builder: (context, _) {
           final i = tabIndex.value;
           final body = switch (i) {
-            0 => HomeScreen(onAllShops: () => tabIndex.value = 1),
+            0 => const HomeScreen(),
             1 => const ShopsScreen(),
             2 => const FavoritesScreen(),
             3 => const BookingsScreen(),
             _ => const AccountScreen(),
           };
           final active = Store.i.bookings.where((b) => b.status.active).length;
+          final wide = MediaQuery.sizeOf(context).width >= kWide;
           return Scaffold(
-            body: SafeArea(child: Column(children: [const DemoBanner(), Expanded(child: body)])),
-            bottomNavigationBar: Container(
-              decoration: BoxDecoration(color: C.card, border: Border(top: BorderSide(color: C.edge))),
+            body: SafeArea(
+                child: Column(children: [
+              const DemoBanner(),
+              if (wide) TopNav(tabs: [for (final t in _tabs) t.$3], current: i, bookings: active),
+              Expanded(child: body),
+            ])),
+            bottomNavigationBar: wide ? null : Container(
+              color: C.brand,
               child: SafeArea(
                 child: SizedBox(
                   height: 62,
@@ -78,15 +85,15 @@ class Shell extends StatelessWidget {
                             Badge(
                               isLabelVisible: k == 3 && active > 0,
                               label: Text('$active'),
-                              backgroundColor: C.gold,
-                              textColor: C.onGold,
-                              child: Icon(i == k ? _tabs[k].$2 : _tabs[k].$1, color: i == k ? C.gold : C.label),
+                              backgroundColor: C.thumbRing,
+                              textColor: C.brand,
+                              child: Icon(i == k ? _tabs[k].$2 : _tabs[k].$1, color: i == k ? C.onBrand : C.onBrandSoft),
                             ),
                             const SizedBox(height: 2),
                             Text(_tabs[k].$3,
                                 style: TextStyle(
                                     fontSize: 11,
-                                    color: i == k ? C.gold : C.label,
+                                    color: i == k ? C.onBrand : C.onBrandSoft,
                                     fontWeight: i == k ? FontWeight.w700 : FontWeight.w400)),
                           ]),
                         ),

@@ -22,7 +22,10 @@ class Store extends ChangeNotifier {
   bool notifyNewItems = true;
   bool notifyBookings = true;
   Currency currency = currencies.first;
-  bool light = false;
+  bool light = true;
+
+  /// ميزانية الرئيسية (بأساس الليرة السورية)، تبقى عند تبديل المظهر.
+  double? budget;
 
   void setCurrency(Currency c) {
     currency = c;
