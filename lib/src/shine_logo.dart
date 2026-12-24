@@ -3,6 +3,8 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'theme.dart';
+
 /// Gold «A» logo with a light that runs along the stroke, then fades out.
 ///
 /// One run takes [runTime]; with [loop] it starts again every [every].
@@ -192,7 +194,7 @@ class _SplashGateState extends State<SplashGate> {
             ? widget.child
             : const ColoredBox(
                 key: ValueKey('splash'),
-                color: Color(0xFF16171B),
+                color: C.brand,
                 child: Center(child: ShineLogo(size: 150, loop: false)),
               ),
       );
