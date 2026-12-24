@@ -24,7 +24,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
       Row(children: [
         Pill('القطع (${items.length})', on: !shops, onTap: () => setState(() => shops = false)),
         const SizedBox(width: 6),
-        Pill('محلات بتابعها (${followed.length})', on: shops, onTap: () => setState(() => shops = true)),
+        Pill('متاجر أتابعها (${followed.length})', on: shops, onTap: () => setState(() => shops = true)),
       ]),
       const SizedBox(height: 14),
       if (!shops) ItemGrid(items, showShop: true),
@@ -34,7 +34,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
           Padding(
             padding: EdgeInsets.symmetric(vertical: 40),
             child: Center(
-                child: Text('تابع محل ليوصلك إشعار بقطعو الجديدة', style: TextStyle(color: C.label))),
+                child: Text('تابع متجرًا ليصلك إشعار بقطعه الجديدة', style: TextStyle(color: C.label))),
           ),
       ],
     ]);

@@ -24,13 +24,13 @@ class HomeScreen extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('مرحبا${st.user == null ? '' : ' ${st.user!.name}'} 👋 · ${st.user?.city ?? 'دمشق'}',
+            Text('مرحبًا${st.user == null ? '' : ' ${st.user!.name}'} 👋 · ${st.user?.city ?? 'دمشق'}',
                 style: TextStyle(color: C.label, fontSize: 12)),
             const Text('Gold Market', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
           ]),
         ),
         IconButton(
-          onPressed: () => toast(context, 'الإشعارات: ما في جديد'),
+          onPressed: () => toast(context, 'لا توجد إشعارات جديدة'),
           icon: const Icon(Icons.notifications_none_rounded),
           style: IconButton.styleFrom(side: BorderSide(color: C.outline)),
         ),
@@ -45,7 +45,7 @@ class HomeScreen extends StatelessWidget {
           child: Row(children: [
             Icon(Icons.search, color: C.label, size: 20),
             SizedBox(width: 8),
-            Text('ابحث عن خاتم، محل، عيار…', style: TextStyle(color: C.label, fontSize: 13)),
+            Text('ابحث عن خاتم أو متجر أو عيار…', style: TextStyle(color: C.label, fontSize: 13)),
           ]),
         ),
       ),
@@ -65,7 +65,7 @@ class HomeScreen extends StatelessWidget {
             _price('\$${money(kOunceUsd, decimals: 0)}', 'الأونصة'),
           ]),
           const SizedBox(height: 6),
-          Text('متوسط أسعار المحلات بالـ$kCurrency للغرام', style: TextStyle(color: C.label, fontSize: 11)),
+          Text('متوسط سعر الغرام لدى المتاجر ($kCurrency)', style: TextStyle(color: C.label, fontSize: 11)),
         ]),
       ),
       const SizedBox(height: 12),
@@ -73,11 +73,11 @@ class HomeScreen extends StatelessWidget {
         for (final c in Category.values)
           Pill(c.label, icon: c.icon, onTap: () => go(context, SearchScreen(category: c))),
       ]),
-      SectionTitle('محلات قريبة منك', action: 'الكل', onAction: onAllShops),
+      SectionTitle('متاجر قريبة منك', action: 'الكل', onAction: onAllShops),
       for (final s in near.take(3)) ShopTile(s),
       const SectionTitle('قطع مميزة', action: 'إعلان'),
       ItemGrid(featured, showShop: true),
-      const SectionTitle('وصل جديد'),
+      const SectionTitle('وصل حديثًا'),
       ItemGrid(fresh, showShop: true),
     ]);
   }

@@ -197,7 +197,7 @@ class ShopTile extends StatelessWidget {
                   if (shop.verified) ...[const SizedBox(width: 6), const Tag('موثّق ✓')],
                 ]),
                 const SizedBox(height: 2),
-                Text('${shop.area} · ${shop.distanceKm} كم · ★ ${shop.rating}',
+                Text('${shop.area} · ${shop.distanceKm} كم · ★ ${Store.i.rating(shop).toStringAsFixed(1)}',
                     style: TextStyle(color: C.label, fontSize: 12)),
               ]),
             ),
@@ -266,7 +266,7 @@ class ItemGrid extends StatelessWidget {
     if (items.isEmpty) {
       return Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: Text('ما في قطع هون لسا', style: TextStyle(color: C.label))),
+        child: Center(child: Text('لا توجد قطع هنا بعد', style: TextStyle(color: C.label))),
       );
     }
     return GridView.builder(

@@ -7,9 +7,9 @@ extension CategoryX on Category {
         Category.rings: 'خواتم',
         Category.bracelets: 'أساور',
         Category.chains: 'سلاسل',
-        Category.earrings: 'حلق',
+        Category.earrings: 'أقراط',
         Category.sets: 'أطقم',
-        Category.coins: 'ليرات وسبائك',
+        Category.coins: 'عملات وسبائك',
         Category.kids: 'أطفال',
       }[this]!;
 
@@ -84,11 +84,11 @@ enum BookingStatus { pending, accepted, rejected, expired, cancelled, done }
 
 extension BookingStatusX on BookingStatus {
   String get label => const {
-        BookingStatus.pending: 'بانتظار المحل',
-        BookingStatus.accepted: 'مقبول من المحل ✓',
-        BookingStatus.rejected: 'رفضو المحل',
-        BookingStatus.expired: 'انتهى الوقت',
-        BookingStatus.cancelled: 'ملغى',
+        BookingStatus.pending: 'بانتظار موافقة المتجر',
+        BookingStatus.accepted: 'وافق المتجر على الحجز ✓',
+        BookingStatus.rejected: 'اعتذر المتجر عن الحجز',
+        BookingStatus.expired: 'انتهت مدة الحجز',
+        BookingStatus.cancelled: 'أُلغي الحجز',
         BookingStatus.done: 'تم الشراء',
       }[this]!;
 
@@ -99,7 +99,9 @@ class Booking {
   final String id;
   final Item item;
   final Shop shop;
-  final double lockedPrice, deposit;
+
+  /// الحجز للقطعة فقط؛ السعر لا يُثبَّت ويُحسب وقت الاستلام.
+  final double deposit;
   final DateTime created, expires;
   BookingStatus status;
 
@@ -107,12 +109,18 @@ class Booking {
     required this.id,
     required this.item,
     required this.shop,
-    required this.lockedPrice,
     required this.deposit,
     required this.created,
     required this.expires,
     this.status = BookingStatus.pending,
   });
+}
+
+/// تقييم متجر من عميل أتمّ شراءه (تقييم واحد لكل حجز مكتمل).
+class Review {
+  final String shopId, bookingId, comment;
+  final int stars;
+  const Review({required this.shopId, required this.bookingId, required this.stars, this.comment = ''});
 }
 
 class AppUser {

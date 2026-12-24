@@ -22,9 +22,9 @@ class _ShopsScreenState extends State<ShopsScreen> {
     var list = st.shops
         .where((s) => (city == 'الكل' || s.city == city) && (!verifiedOnly || s.verified))
         .toList();
-    list.sort((a, b) => sort == 'near' ? a.distanceKm.compareTo(b.distanceKm) : b.rating.compareTo(a.rating));
+    list.sort((a, b) => sort == 'near' ? a.distanceKm.compareTo(b.distanceKm) : st.rating(b).compareTo(st.rating(a)));
     return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
-      const Text('المحلات', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+      const Text('المتاجر', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       const SizedBox(height: 12),
       Wrap(spacing: 6, runSpacing: 6, children: [
         for (final c in cities) Pill(c, on: c == city, onTap: () => setState(() => city = c)),
@@ -32,15 +32,15 @@ class _ShopsScreenState extends State<ShopsScreen> {
       const SizedBox(height: 8),
       Wrap(spacing: 6, runSpacing: 6, children: [
         Pill('الأقرب', icon: Icons.near_me_outlined, on: sort == 'near', onTap: () => setState(() => sort = 'near')),
-        Pill('الأعلى تقييم', icon: Icons.star_outline, on: sort == 'rate', onTap: () => setState(() => sort = 'rate')),
-        Pill('موثّق بس', icon: Icons.verified_outlined, on: verifiedOnly, onTap: () => setState(() => verifiedOnly = !verifiedOnly)),
+        Pill('الأعلى تقييمًا', icon: Icons.star_outline, on: sort == 'rate', onTap: () => setState(() => sort = 'rate')),
+        Pill('الموثّقة فقط', icon: Icons.verified_outlined, on: verifiedOnly, onTap: () => setState(() => verifiedOnly = !verifiedOnly)),
       ]),
       const SizedBox(height: 12),
       for (final s in list) ShopTile(s),
       if (list.isEmpty)
-        Padding(padding: EdgeInsets.all(30), child: Center(child: Text('ما في محلات', style: TextStyle(color: C.label)))),
+        Padding(padding: EdgeInsets.all(30), child: Center(child: Text('لا توجد متاجر', style: TextStyle(color: C.label)))),
       const SizedBox(height: 6),
-      Text('الخريطة بالمرحلة ٢.', textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 12)),
+      Text('ستتوفر الخريطة لاحقًا.', textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 12)),
     ]);
   }
 }

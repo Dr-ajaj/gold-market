@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models.dart';
+import 'reviews_screen.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -30,7 +31,7 @@ class _ShopScreenState extends State<ShopScreen> {
           appBar: AppBar(
             actions: [
               IconButton(
-                  onPressed: () => toast(context, 'انتسخ رابط المحل (تجربة)'),
+                  onPressed: () => toast(context, 'نُسخ رابط المتجر (تجربة)'),
                   icon: const Icon(Icons.ios_share_rounded)),
               IconButton(
                   onPressed: () => _report(context),
@@ -54,8 +55,19 @@ class _ShopScreenState extends State<ShopScreen> {
                     Text(s.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
                     if (s.verified) const Tag('موثّق ✓'),
                   ]),
-                  Text('★ ${s.rating} (${s.ratingCount} تقييم) · ${s.hours}',
-                      style: TextStyle(color: C.label, fontSize: 12)),
+                  const SizedBox(height: 2),
+                  InkWell(
+                    onTap: () => go(context, ReviewsScreen(s)),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.star_rounded, size: 17, color: C.gold),
+                        const SizedBox(width: 4),
+                        Text('${st.rating(s).toStringAsFixed(1)} · ${ratingCountLabel(st.ratingCount(s))} ›',
+                            style: TextStyle(color: C.gold, fontSize: 13)),
+                      ]),
+                    ),
+                  ),
                 ]),
               ),
             ]),
@@ -65,7 +77,7 @@ class _ShopScreenState extends State<ShopScreen> {
                   child: SizedBox(
                       height: 46,
                       child: FilledButton.icon(
-                        onPressed: () => toast(context, 'بيفتح واتساب المحل (تجربة)'),
+                        onPressed: () => toast(context, 'سيُفتح واتساب المتجر (تجربة)'),
                         icon: const Icon(Icons.chat_outlined, size: 17),
                         label: const Text('واتساب'),
                         style: FilledButton.styleFrom(
@@ -80,17 +92,17 @@ class _ShopScreenState extends State<ShopScreen> {
                       icon: Icons.call_outlined, onPressed: () => toast(context, 'اتصال بـ ${s.phone} (تجربة)'))),
               const SizedBox(width: 8),
               Expanded(
-                  child: LineButton(following ? 'متابَع' : 'متابعة',
+                  child: LineButton(following ? 'تتابعه' : 'متابعة',
                       icon: following ? Icons.check : Icons.add, onPressed: () => st.toggleFollow(s.id))),
             ]),
             const SizedBox(height: 12),
             CardBox(
               child: Column(children: [
                 KV('العنوان', '${s.area}، ${s.city}'),
-                KV('الدوام', s.hours),
-                KV('سعر غرام 21 بالمحل', '${money(cur(s.gram[21]!))} $kCurrency', vColor: C.gold),
-                KV('سعر غرام 18 بالمحل', '${money(cur(s.gram[18]!))} $kCurrency', vColor: C.gold),
-                KV('الحجز', s.acceptsBooking ? 'متاح · ${s.bookingHours} ساعة · عربون ${money(cur(s.deposit))}' : 'مو متاح بهالمحل',
+                KV('ساعات العمل', s.hours),
+                KV('سعر غرام عيار 21', '${money(cur(s.gram[21]!))} $kCurrency', vColor: C.gold),
+                KV('سعر غرام عيار 18', '${money(cur(s.gram[18]!))} $kCurrency', vColor: C.gold),
+                KV('الحجز', s.acceptsBooking ? 'متاح · ${s.bookingHours} ساعة · عربون ${money(cur(s.deposit))}' : 'غير متاح',
                     last: true),
               ]),
             ),
@@ -112,13 +124,13 @@ class _ShopScreenState extends State<ShopScreen> {
       context: context,
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(padding: EdgeInsets.all(16), child: Text('بلاغ على المحل', style: TextStyle(fontWeight: FontWeight.w700))),
-          for (final r in ['معلومات غلط', 'أسعار مو مطابقة', 'تعامل سيء', 'شي تاني'])
+          const Padding(padding: EdgeInsets.all(16), child: Text('الإبلاغ عن المتجر', style: TextStyle(fontWeight: FontWeight.w700))),
+          for (final r in ['معلومات غير صحيحة', 'أسعار غير مطابقة', 'سوء تعامل', 'سبب آخر'])
             ListTile(
               title: Text(r),
               onTap: () {
                 Navigator.pop(c);
-                toast(context, 'وصل البلاغ للإدارة، شكراً');
+                toast(context, 'وصل بلاغك إلى الإدارة، شكرًا لك');
               },
             ),
           const SizedBox(height: 8),
