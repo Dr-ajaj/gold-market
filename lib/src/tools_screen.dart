@@ -81,7 +81,7 @@ class _PieceCalcScreenState extends State<PieceCalcScreen> {
   int karat = 21;
   final weight = TextEditingController();
   final making = TextEditingController();
-  late final gram = TextEditingController(text: Store.i.avgGram(21).round().toString());
+  late final gram = TextEditingController(text: moneyRaw(cur(Store.i.avgGram(21))));
 
   @override
   void dispose() {

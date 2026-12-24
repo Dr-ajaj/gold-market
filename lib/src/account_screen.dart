@@ -280,7 +280,7 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
     if (code.text.trim().length != 4) return toast(context, 'الرمز مكوّن من 4 أرقام');
-    Store.i.login(name.text.trim().isEmpty ? 'عميل' : name.text.trim(), phone.text.trim(), 'دمشق');
+    Store.i.login(name.text.trim().isEmpty ? 'عميل' : name.text.trim(), phone.text.trim(), 'الرياض');
     Navigator.pop(context, true);
   }
 }

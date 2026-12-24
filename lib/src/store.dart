@@ -21,13 +21,13 @@ class Store extends ChangeNotifier {
   final List<Review> reviews = [];
   bool notifyNewItems = true;
   bool notifyBookings = true;
-  Currency currency = currencies.first;
+  Currency currency = currencies[1];
   bool light = true;
 
   /// المدينة المختارة ومدى البحث عن المتاجر بالكيلومتر (بلا مدى = الكل).
   String? _city;
   double? range;
-  String get city => _city ?? user?.city ?? 'دمشق';
+  String get city => _city ?? user?.city ?? 'الرياض';
   List<String> get cities => {city, for (final s in shops) s.city}.toList();
   void setCity(String v) {
     _city = v;
