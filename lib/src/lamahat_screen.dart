@@ -7,6 +7,7 @@ import 'models.dart';
 import 'moderation.dart';
 import 'shop_screen.dart';
 import 'store.dart';
+import 'glass_nav.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -76,7 +77,7 @@ class _LamahatScreenState extends State<LamahatScreen> {
       Positioned(
         left: 10,
         right: 10,
-        bottom: 10,
+        bottom: 10 + navSpace(context),
         child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
           _round(liked ? Icons.thumb_up : Icons.thumb_up_outlined, tr('إعجاب'), () => st.toggleLike(item.id),
               count: st.likes(item.id)),

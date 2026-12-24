@@ -49,7 +49,19 @@ class Store extends ChangeNotifier {
   String? _city;
   double? range;
   String get city => _city ?? user?.city ?? 'الرياض';
-  List<String> get cities => {city, for (final s in shops) s.city}.toList();
+  List<String> get cities => {if (country.cities.contains(city)) city, ...country.cities}.toList();
+
+  /// الدولة تحدد المدن والعملة المقترحة. يبقى تغيير العملة ممكنًا بعدها.
+  Country country = countries.first;
+  void setCountry(Country c) {
+    if (c == country) return;
+    country = c;
+    _city = c.cities.first;
+    currency = currencies.firstWhere((x) => x.code == c.currency);
+    _savePrefs();
+    notifyListeners();
+  }
+
   void setCity(String v) {
     _city = v;
     _savePrefs();
@@ -90,6 +102,7 @@ class Store extends ChangeNotifier {
       final m = jsonDecode(raw) as Map;
       lang = m['lang'] == 'en' ? 'en' : 'ar';
       currency = currencies.firstWhere((c) => c.code == m['currency'], orElse: () => currency);
+      country = countries.firstWhere((c) => c.code == m['country'], orElse: () => country);
       _city = m['city'] as String?;
     } on Object {
       firstRun = true;
@@ -98,7 +111,7 @@ class Store extends ChangeNotifier {
 
   void _savePrefs() {
     if (firstRun) return;
-    unawaited(writePrefs(jsonEncode({'lang': lang, 'currency': currency.code, 'city': city})));
+    unawaited(writePrefs(jsonEncode({'lang': lang, 'currency': currency.code, 'country': country.code, 'city': city})));
   }
 
   void setLang(String v) {
@@ -281,6 +294,22 @@ class Currency {
   final double perUsd;
   final int decimals;
 }
+
+/// دولة العميل: مدنها وعملتها.
+class Country {
+  final String code, _name, currency;
+  final List<String> cities;
+  String get name => tr(_name);
+  const Country(this.code, this._name, this.currency, this.cities);
+}
+
+const countries = <Country>[
+  Country('SA', 'السعودية', 'SAR', ['الرياض', 'جدة']),
+  Country('AE', 'الإمارات', 'AED', ['دبي', 'أبوظبي', 'الشارقة']),
+  Country('KW', 'الكويت', 'KWD', ['مدينة الكويت', 'حولي']),
+  Country('QA', 'قطر', 'QAR', ['الدوحة', 'الريان']),
+  Country('JO', 'الأردن', 'JOD', ['عمّان', 'إربد', 'الزرقاء']),
+];
 
 const currencies = <Currency>[
   Currency('SYP', 'الليرة السورية', 'ل.س', 13000, 0),

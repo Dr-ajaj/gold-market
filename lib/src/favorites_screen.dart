@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'store.dart';
+import 'glass_nav.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -19,7 +20,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
     final st = Store.i;
     final items = st.items.where((x) => st.favItems.contains(x.id)).toList();
     final followed = st.shops.where((s) => st.followShops.contains(s.id)).toList();
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + navSpace(context)), children: [
       Text(tr('المفضلة'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       const SizedBox(height: 12),
       Row(children: [

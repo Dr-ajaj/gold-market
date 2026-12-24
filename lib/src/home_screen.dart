@@ -8,6 +8,7 @@ import 'models.dart';
 import 'search_screen.dart';
 import 'shop_screen.dart';
 import 'store.dart';
+import 'glass_nav.dart';
 import 'theme.dart';
 import 'top_bar.dart';
 import 'widgets.dart';
@@ -87,9 +88,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ]);
 
-    return ListView(padding: EdgeInsets.zero, children: [
+    return ListView(padding: EdgeInsets.only(bottom: navSpace(context)), children: [
       Container(
-        color: C.brand,
+        color: C.header,
         padding: EdgeInsets.fromLTRB(side, 12, side, 18),
         child: wide
             ? Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
@@ -266,7 +267,10 @@ class _NearShops extends StatelessWidget {
       if (near.isEmpty)
         Padding(
           padding: EdgeInsets.symmetric(horizontal: side, vertical: 12),
-          child: Text(tr('لا توجد متاجر ضمن هذا المدى. وسّع المدى أو غيّر المدينة.'),
+          child: Text(
+              tr(st.shops.any((s) => s.city == st.city)
+                  ? 'لا توجد متاجر ضمن هذا المدى. وسّع المدى أو غيّر المدينة.'
+                  : 'لا توجد متاجر في هذه المدينة بعد.'),
               style: TextStyle(color: C.label, fontSize: 17)),
         )
       else
