@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'models.dart';
 import 'store.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 class SearchScreen extends StatefulWidget {
   final Category? category;
@@ -56,31 +57,31 @@ class _SearchScreenState extends State<SearchScreen> {
             list.sort((a, b) => (b.isNew ? 1 : 0).compareTo(a.isNew ? 1 : 0));
         }
         return Scaffold(
-          appBar: AppBar(title: const Text('بحث')),
+          appBar: AppBar(title: Text(tr('بحث'))),
           body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
             TextField(
               controller: q,
               autofocus: widget.category == null,
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(hintText: 'ابحث عن خاتم أو متجر أو عيار…', prefixIcon: Icon(Icons.search)),
+              decoration: InputDecoration(hintText: tr('ابحث عن خاتم أو متجر أو عيار…'), prefixIcon: Icon(Icons.search)),
             ),
             const SizedBox(height: 12),
-            _row('النوع', [
-              Pill('الكل', on: cat == null, onTap: () => setState(() => cat = null)),
+            _row(tr('النوع'), [
+              Pill(tr('الكل'), on: cat == null, onTap: () => setState(() => cat = null)),
               for (final c in Category.values) Pill(c.label, on: cat == c, onTap: () => setState(() => cat = c)),
             ]),
-            _row('العيار', [
-              Pill('الكل', on: karat == null, onTap: () => setState(() => karat = null)),
+            _row(tr('العيار'), [
+              Pill(tr('الكل'), on: karat == null, onTap: () => setState(() => karat = null)),
               for (final k in [24, 21, 18]) Pill('$k', on: karat == k, onTap: () => setState(() => karat = k)),
             ]),
-            _row('الترتيب', [
-              Pill('الأحدث', on: sort == 'new', onTap: () => setState(() => sort = 'new')),
-              Pill('الأقل سعرًا', on: sort == 'low', onTap: () => setState(() => sort = 'low')),
-              Pill('الأعلى سعرًا', on: sort == 'high', onTap: () => setState(() => sort = 'high')),
-              Pill('الأثقل وزنًا', on: sort == 'weight', onTap: () => setState(() => sort = 'weight')),
+            _row(tr('الترتيب'), [
+              Pill(tr('الأحدث'), on: sort == 'new', onTap: () => setState(() => sort = 'new')),
+              Pill(tr('الأقل سعرًا'), on: sort == 'low', onTap: () => setState(() => sort = 'low')),
+              Pill(tr('الأعلى سعرًا'), on: sort == 'high', onTap: () => setState(() => sort = 'high')),
+              Pill(tr('الأثقل وزنًا'), on: sort == 'weight', onTap: () => setState(() => sort = 'weight')),
             ]),
             const SizedBox(height: 4),
-            Text('عدد القطع: ${list.length}', style: const TextStyle(fontSize: 12)),
+            Text(tr('عدد القطع: {0}', [list.length]), style: const TextStyle(fontSize: 12)),
             const SizedBox(height: 10),
             ItemGrid(list, showShop: true),
           ]),
@@ -96,7 +97,7 @@ class _SearchScreenState extends State<SearchScreen> {
           const SizedBox(height: 6),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: Row(children: [for (final p in pills) Padding(padding: const EdgeInsets.only(left: 6), child: p)]),
+            child: Row(children: [for (final p in pills) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: p)]),
           ),
         ]),
       );

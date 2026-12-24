@@ -13,6 +13,7 @@ import 'src/store.dart';
 import 'src/theme.dart';
 import 'src/top_bar.dart';
 import 'src/widgets.dart';
+import 'src/l10n.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -29,12 +30,12 @@ class AurelianApp extends StatelessWidget {
         builder: (context, _) {
           C.light = Store.i.light;
           return MaterialApp(
-            key: ValueKey(C.light),
+            key: ValueKey('${C.light}${Store.i.lang}'),
             title: 'Aurelian',
         debugShowCheckedModeBanner: false,
         theme: buildTheme(),
-        locale: const Locale('ar'),
-        supportedLocales: const [Locale('ar')],
+        locale: Locale(Store.i.lang),
+        supportedLocales: const [Locale('ar'), Locale('en')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         // Lock sits above the navigator so pushed screens are covered too.
         builder: (context, child) => LockGate(child: child ?? const SizedBox()),
@@ -47,12 +48,12 @@ class AurelianApp extends StatelessWidget {
 class Shell extends StatelessWidget {
   const Shell({super.key});
 
-  static const _tabs = [
-    (Icons.home_outlined, Icons.home_rounded, 'الرئيسية'),
-    (Icons.storefront_outlined, Icons.storefront, 'المتاجر'),
-    (Icons.favorite_border, Icons.favorite, 'المفضلة'),
-    (Icons.lock_clock_outlined, Icons.lock_clock, 'حجوزاتي'),
-    (Icons.person_outline, Icons.person, 'حسابي'),
+  static List<(IconData, IconData, String)> get _tabs => [
+    (Icons.home_outlined, Icons.home_rounded, tr('الرئيسية')),
+    (Icons.storefront_outlined, Icons.storefront, tr('المتاجر')),
+    (Icons.favorite_border, Icons.favorite, tr('المفضلة')),
+    (Icons.lock_clock_outlined, Icons.lock_clock, tr('حجوزاتي')),
+    (Icons.person_outline, Icons.person, tr('حسابي')),
   ];
 
   @override

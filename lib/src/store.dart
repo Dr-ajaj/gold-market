@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'demo_data.dart';
 import 'models.dart';
 import 'prefs.dart';
+import 'l10n.dart';
 
 /// حالة التطبيق بوضع التجربة (بالذاكرة بس). لما ينربط السيرفر، هاد الملف
 /// بس بيتبدّل بموصل، والشاشات بتضل متل ما هي.
@@ -237,8 +238,11 @@ class Store extends ChangeNotifier {
 /// وبتتحوّل عبر الدولار. أسعار الصرف هون ثابتة للتجربة بس؛ لما ينربط السيرفر
 /// بتجي من القاعدة.
 class Currency {
-  const Currency(this.code, this.name, this.symbol, this.perUsd, this.decimals);
-  final String code, name, symbol;
+  const Currency(this.code, this._name, this._symbol, this.perUsd, this.decimals);
+  final String _name, _symbol;
+  String get name => tr(_name);
+  String get symbol => tr(_symbol);
+  final String code;
   final double perUsd;
   final int decimals;
 }

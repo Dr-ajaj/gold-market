@@ -5,6 +5,7 @@ import 'reviews_screen.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
+import 'l10n.dart';
 
 class ShopScreen extends StatefulWidget {
   final Shop shop;
@@ -31,7 +32,7 @@ class _ShopScreenState extends State<ShopScreen> {
           appBar: AppBar(
             actions: [
               IconButton(
-                  onPressed: () => toast(context, 'نُسخ رابط المتجر (تجربة)'),
+                  onPressed: () => toast(context, tr('نُسخ رابط المتجر (تجربة)')),
                   icon: const Icon(Icons.ios_share_rounded)),
               IconButton(
                   onPressed: () => _report(context),
@@ -53,7 +54,7 @@ class _ShopScreenState extends State<ShopScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
                     Text(s.name, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
-                    if (s.verified) const Tag('موثّق ✓'),
+                    if (s.verified) Tag(tr('موثّق ✓')),
                   ]),
                   const SizedBox(height: 2),
                   InkWell(
@@ -77,9 +78,9 @@ class _ShopScreenState extends State<ShopScreen> {
                   child: SizedBox(
                       height: 46,
                       child: FilledButton.icon(
-                        onPressed: () => toast(context, 'سيُفتح واتساب المتجر (تجربة)'),
+                        onPressed: () => toast(context, tr('سيُفتح واتساب المتجر (تجربة)')),
                         icon: const Icon(Icons.chat_outlined, size: 17),
-                        label: const Text('واتساب'),
+                        label: Text(tr('واتساب')),
                         style: FilledButton.styleFrom(
                             backgroundColor: C.gold,
                             foregroundColor: C.onGold,
@@ -88,27 +89,27 @@ class _ShopScreenState extends State<ShopScreen> {
                       ))),
               const SizedBox(width: 8),
               Expanded(
-                  child: LineButton('اتصال',
-                      icon: Icons.call_outlined, onPressed: () => toast(context, 'اتصال بـ ${s.phone} (تجربة)'))),
+                  child: LineButton(tr('اتصال'),
+                      icon: Icons.call_outlined, onPressed: () => toast(context, tr('اتصال بـ {0} (تجربة)', [s.phone])))),
               const SizedBox(width: 8),
               Expanded(
-                  child: LineButton(following ? 'تتابعه' : 'متابعة',
+                  child: LineButton(following ? tr('تتابعه') : tr('متابعة'),
                       icon: following ? Icons.check : Icons.add, onPressed: () => st.toggleFollow(s.id))),
             ]),
             const SizedBox(height: 12),
             CardBox(
               child: Column(children: [
-                KV('العنوان', '${s.area}، ${s.city}'),
-                KV('ساعات العمل', s.hours),
-                KV('سعر غرام عيار 21', '${money(cur(s.gram[21]!))} $kCurrency', vColor: C.gold),
-                KV('سعر غرام عيار 18', '${money(cur(s.gram[18]!))} $kCurrency', vColor: C.gold),
-                KV('الحجز', s.acceptsBooking ? 'متاح · ${s.bookingHours} ساعة · عربون ${money(cur(s.deposit))}' : 'غير متاح',
+                KV(tr('العنوان'), tr('{0}، {1}', [s.area, tr(s.city)])),
+                KV(tr('ساعات العمل'), s.hours),
+                KV(tr('سعر غرام عيار 21'), '${money(cur(s.gram[21]!))} $kCurrency', vColor: C.gold),
+                KV(tr('سعر غرام عيار 18'), '${money(cur(s.gram[18]!))} $kCurrency', vColor: C.gold),
+                KV(tr('الحجز'), s.acceptsBooking ? tr('متاح · {0} ساعة · عربون {1}', [s.bookingHours, money(cur(s.deposit))]) : tr('غير متاح'),
                     last: true),
               ]),
             ),
             const SizedBox(height: 12),
             Wrap(spacing: 6, runSpacing: 6, children: [
-              Pill('الكل (${all.length})', on: cat == null, onTap: () => setState(() => cat = null)),
+              Pill(tr('الكل ({0})', [all.length]), on: cat == null, onTap: () => setState(() => cat = null)),
               for (final c in cats) Pill(c.label, on: cat == c, onTap: () => setState(() => cat = c)),
             ]),
             const SizedBox(height: 12),
@@ -124,13 +125,13 @@ class _ShopScreenState extends State<ShopScreen> {
       context: context,
       builder: (c) => SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Padding(padding: EdgeInsets.all(16), child: Text('الإبلاغ عن المتجر', style: TextStyle(fontWeight: FontWeight.w700))),
-          for (final r in ['معلومات غير صحيحة', 'أسعار غير مطابقة', 'سوء تعامل', 'سبب آخر'])
+          Padding(padding: EdgeInsets.all(16), child: Text(tr('الإبلاغ عن المتجر'), style: TextStyle(fontWeight: FontWeight.w700))),
+          for (final r in [tr('معلومات غير صحيحة'), tr('أسعار غير مطابقة'), tr('سوء تعامل'), tr('سبب آخر')])
             ListTile(
               title: Text(r),
               onTap: () {
                 Navigator.pop(c);
-                toast(context, 'وصل بلاغك إلى الإدارة، شكرًا لك');
+                toast(context, tr('وصل بلاغك إلى الإدارة، شكرًا لك'));
               },
             ),
           const SizedBox(height: 8),

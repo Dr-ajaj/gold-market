@@ -1,9 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'l10n.dart';
 
 enum Category { rings, bracelets, chains, earrings, sets, coins, kids }
 
 extension CategoryX on Category {
-  String get label => const {
+  String get label => tr(const {
         Category.rings: 'خواتم',
         Category.bracelets: 'أساور',
         Category.chains: 'سلاسل',
@@ -11,7 +12,7 @@ extension CategoryX on Category {
         Category.sets: 'أطقم',
         Category.coins: 'عملات وسبائك',
         Category.kids: 'أطفال',
-      }[this]!;
+      }[this]!);
 
   IconData get icon => const {
         Category.rings: Icons.diamond_outlined,
@@ -25,7 +26,12 @@ extension CategoryX on Category {
 }
 
 class Shop {
-  final String id, name, initial, city, area, hours, phone;
+  final String id, city, phone;
+  final String _name, _initial, _area, _hours, _depositPolicy;
+  String get name => tr(_name);
+  String get initial => tr(_initial);
+  String get area => tr(_area);
+  String get hours => tr(_hours);
   final double distanceKm, rating;
   final int ratingCount;
   final bool verified;
@@ -35,16 +41,16 @@ class Shop {
   final Map<int, double> gram;
   final int bookingHours;
   final double deposit;
-  final String depositPolicy;
+  String get depositPolicy => tr(_depositPolicy);
   final bool acceptsBooking;
 
   const Shop({
     required this.id,
-    required this.name,
-    required this.initial,
+    required String name,
+    required String initial,
     required this.city,
-    required this.area,
-    required this.hours,
+    required String area,
+    required String hours,
     required this.phone,
     required this.distanceKm,
     required this.rating,
@@ -54,13 +60,19 @@ class Shop {
     required this.gram,
     required this.bookingHours,
     required this.deposit,
-    required this.depositPolicy,
+    required String depositPolicy,
     this.acceptsBooking = true,
-  });
+  })  : _name = name,
+        _initial = initial,
+        _area = area,
+        _hours = hours,
+        _depositPolicy = depositPolicy;
 }
 
 class Item {
-  final String id, shopId, name, code;
+  final String id, shopId, code;
+  final String _name;
+  String get name => tr(_name);
   final Category category;
   final int karat;
   final double weight, makingPerGram;
@@ -72,7 +84,7 @@ class Item {
   const Item({
     required this.id,
     required this.shopId,
-    required this.name,
+    required String name,
     required this.code,
     required this.category,
     required this.karat,
@@ -80,20 +92,20 @@ class Item {
     required this.makingPerGram,
     this.isNew = false,
     this.featured = false,
-  });
+  }) : _name = name;
 }
 
 enum BookingStatus { pending, accepted, rejected, expired, cancelled, done }
 
 extension BookingStatusX on BookingStatus {
-  String get label => const {
+  String get label => tr(const {
         BookingStatus.pending: 'بانتظار موافقة المتجر',
         BookingStatus.accepted: 'وافق المتجر على الحجز ✓',
         BookingStatus.rejected: 'اعتذر المتجر عن الحجز',
         BookingStatus.expired: 'انتهت مدة الحجز',
         BookingStatus.cancelled: 'أُلغي الحجز',
         BookingStatus.done: 'تم الشراء',
-      }[this]!;
+      }[this]!);
 
   bool get active => this == BookingStatus.pending || this == BookingStatus.accepted;
 }

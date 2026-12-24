@@ -2,6 +2,7 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n.dart';
 import 'store.dart';
 import 'theme.dart';
 
@@ -9,22 +10,6 @@ const _beige = Color(0xFFEADFCD);
 const _ink = Color(0xFF25060F);
 const _soft = Color(0xFF6D565D);
 const _photo = AssetImage('assets/brand/first_run.jpg');
-
-/// نصوص هذه الشاشة بالإنجليزية. باقي التطبيق لم يُترجم بعد.
-const _en = {
-  'أهلًا بك': 'Welcome',
-  'العملة': 'Currency',
-  'المدينة': 'City',
-  'التالي': 'Next',
-  'الريال السعودي': 'Saudi riyal',
-  'الليرة السورية': 'Syrian pound',
-  'الدينار الكويتي': 'Kuwaiti dinar',
-  'الريال القطري': 'Qatari riyal',
-  'الدرهم الإماراتي': 'UAE dirham',
-  'الدينار الأردني': 'Jordanian dinar',
-  'الرياض': 'Riyadh',
-  'جدة': 'Jeddah',
-};
 
 /// تظهر أول مرة فقط: اللغة والعملة والمدينة.
 class FirstRunScreen extends StatelessWidget {
@@ -36,8 +21,7 @@ class FirstRunScreen extends StatelessWidget {
         builder: (context, _) {
           final st = Store.i;
           final en = st.lang == 'en';
-          String t(String ar) => en ? _en[ar] ?? ar : ar;
-          String money(c) => '${t(c.name)} (${en ? c.code : c.symbol})';
+          String money(c) => '${c.name} (${c.symbol})';
           return Scaffold(
             backgroundColor: _beige,
             body: Center(
@@ -58,7 +42,7 @@ class FirstRunScreen extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  Text(t('أهلًا بك'),
+                                  Text(tr('أهلًا بك'),
                                       style: const TextStyle(
                                           fontSize: 24, fontWeight: FontWeight.w700, color: _ink)),
                                   const _Label('اللغة  ·  Language'),
@@ -67,7 +51,7 @@ class FirstRunScreen extends StatelessWidget {
                                     const SizedBox(width: 10),
                                     Expanded(child: _Lang('English', en, () => st.setLang('en'))),
                                   ]),
-                                  _Label(t('العملة')),
+                                  _Label(tr('العملة')),
                                   _Field(
                                     money(st.currency),
                                     en ? '›' : '‹',
@@ -76,12 +60,12 @@ class FirstRunScreen extends StatelessWidget {
                                         (money(c), c == st.currency, () => st.setCurrency(c)),
                                     ]),
                                   ),
-                                  _Label(t('المدينة')),
+                                  _Label(tr('المدينة')),
                                   _Field(
-                                    t(st.city),
+                                    tr(st.city),
                                     en ? '›' : '‹',
                                     () => _pick(context, [
-                                      for (final c in st.cities) (t(c), c == st.city, () => st.setCity(c)),
+                                      for (final c in st.cities) (tr(c), c == st.city, () => st.setCity(c)),
                                     ]),
                                   ),
                                   const SizedBox(height: 26),
@@ -92,7 +76,7 @@ class FirstRunScreen extends StatelessWidget {
                                         foregroundColor: C.onBrand,
                                         minimumSize: const Size.fromHeight(44),
                                         shape: const StadiumBorder()),
-                                    child: Text(t('التالي'),
+                                    child: Text(tr('التالي'),
                                         style: const TextStyle(
                                             fontFamily: kFont, fontSize: 17, fontWeight: FontWeight.w700)),
                                   ),

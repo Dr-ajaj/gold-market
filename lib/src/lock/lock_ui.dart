@@ -6,6 +6,7 @@ import '../widgets.dart';
 import 'app_lock.dart';
 import 'lock_store.dart';
 import 'web_lock.dart';
+import '../l10n.dart';
 
 /// One lock controller for the whole app (device-local; nothing goes to a server).
 final appLock = AppLockController(
@@ -78,7 +79,7 @@ class _LockScreenState extends State<LockScreen> {
   @override
   Widget build(BuildContext context) {
     final cfg = _c.config;
-    final bioLabel = cfg.face ? 'Face ID' : 'البصمة';
+    final bioLabel = cfg.face ? 'Face ID' : tr('البصمة');
     return Material(
       color: C.bg,
       child: SafeArea(
@@ -88,14 +89,14 @@ class _LockScreenState extends State<LockScreen> {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.lock_outline, color: C.gold, size: 40),
               const SizedBox(height: 10),
-              const Text('التطبيق مقفل', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text(tr('التطبيق مقفل'), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
               const SizedBox(height: 20),
               if (cfg.pin)
                 PinPad(onComplete: _pin, errorTick: _err, onBiometric: cfg.biometric ? _bio : null, biometricLabel: bioLabel)
               else
                 SizedBox(
                   width: 260,
-                  child: GoldButton('الفتح باستخدام $bioLabel',
+                  child: GoldButton(tr('الفتح باستخدام {0}', [bioLabel]),
                       icon: cfg.face ? Icons.face_outlined : Icons.fingerprint, onPressed: _bio),
                 ),
             ]),
@@ -212,7 +213,7 @@ class SecurityScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final lock = _c ?? appLock;
     return Scaffold(
-      appBar: AppBar(title: const Text('الأمان')),
+      appBar: AppBar(title: Text(tr('الأمان'))),
       body: ListenableBuilder(
         listenable: lock,
         builder: (context, _) {
@@ -221,7 +222,7 @@ class SecurityScreen extends StatelessWidget {
           final hasFinger = lock.available.contains(BiometricKind.fingerprint);
           Future<void> bio(BiometricKind k, bool on) async {
             final ok = await lock.setBiometric(k, on);
-            if (context.mounted) toast(context, !ok ? 'لم يتم التحقق ولم يُفعّل القفل' : (on ? 'تم التشغيل ✓' : 'تم الإيقاف'));
+            if (context.mounted) toast(context, !ok ? tr('لم يتم التحقق ولم يُفعّل القفل') : (on ? tr('تم التشغيل ✓') : tr('تم الإيقاف')));
           }
 
           Future<void> pin(bool on) async {
@@ -232,7 +233,7 @@ class SecurityScreen extends StatelessWidget {
             } else {
               await lock.disablePin();
             }
-            if (context.mounted) toast(context, on ? 'تم التشغيل ✓' : 'تم الإيقاف');
+            if (context.mounted) toast(context, on ? tr('تم التشغيل ✓') : tr('تم الإيقاف'));
           }
 
           Widget sw(Key k, IconData ic, String t, String sub, bool v, ValueChanged<bool> f) => Container(
@@ -255,18 +256,18 @@ class SecurityScreen extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
               child: Column(children: [
                 if (hasFace || cfg.face)
-                  sw(const ValueKey('lockFace'), Icons.face_outlined, 'Face ID', 'فتح التطبيق بالوجه', cfg.face,
+                  sw(const ValueKey('lockFace'), Icons.face_outlined, 'Face ID', tr('فتح التطبيق بالوجه'), cfg.face,
                       (v) => bio(BiometricKind.face, v)),
                 if (hasFinger || cfg.finger)
-                  sw(const ValueKey('lockFinger'), Icons.fingerprint, 'بصمة الإصبع', 'فتح التطبيق بالبصمة', cfg.finger,
+                  sw(const ValueKey('lockFinger'), Icons.fingerprint, tr('بصمة الإصبع'), tr('فتح التطبيق بالبصمة'), cfg.finger,
                       (v) => bio(BiometricKind.fingerprint, v)),
-                sw(const ValueKey('lockPin'), Icons.dialpad, 'رمز PIN', '4 أرقام', cfg.pin, pin),
+                sw(const ValueKey('lockPin'), Icons.dialpad, tr('رمز PIN'), tr('4 أرقام'), cfg.pin, pin),
               ]),
             ),
             const SizedBox(height: 14),
-            GoldButton('تجربة شاشة القفل الآن', onPressed: cfg.any ? lock.lockNow : null),
+            GoldButton(tr('تجربة شاشة القفل الآن'), onPressed: cfg.any ? lock.lockNow : null),
             const SizedBox(height: 10),
-            Text('يُقفل التطبيق تلقائيًا بعد بقائه ${lock.relockAfter.inSeconds} ثانية في الخلفية.',
+            Text(tr('يُقفل التطبيق تلقائيًا بعد بقائه {0} ثانية في الخلفية.', [lock.relockAfter.inSeconds]),
                 textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 12)),
           ]);
         },
@@ -302,7 +303,7 @@ class _NewPinSheetState extends State<_NewPinSheet> {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.all(20),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(_first == null ? (_err > 0 ? 'الرمزان غير متطابقين، أعد المحاولة' : 'اختر رمزًا من 4 أرقام') : 'أعد إدخال الرمز للتأكيد',
+          Text(_first == null ? (_err > 0 ? tr('الرمزان غير متطابقين، أعد المحاولة') : tr('اختر رمزًا من 4 أرقام')) : tr('أعد إدخال الرمز للتأكيد'),
               style: TextStyle(fontWeight: FontWeight.w700, color: _err > 0 && _first == null ? C.danger : C.text)),
           const SizedBox(height: 16),
           PinPad(key: ValueKey(_first == null), onComplete: _done, errorTick: _err),
