@@ -4,6 +4,7 @@ import 'src/account_screen.dart';
 import 'src/models.dart';
 import 'src/bookings_screen.dart';
 import 'src/favorites_screen.dart';
+import 'src/first_run_screen.dart';
 import 'src/home_screen.dart';
 import 'src/lock/lock_ui.dart';
 import 'src/shine_logo.dart';
@@ -13,7 +14,11 @@ import 'src/theme.dart';
 import 'src/top_bar.dart';
 import 'src/widgets.dart';
 
-void main() => runApp(const GoldMarketApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Store.i.loadPrefs();
+  runApp(const GoldMarketApp());
+}
 
 class GoldMarketApp extends StatelessWidget {
   const GoldMarketApp({super.key});
@@ -33,7 +38,7 @@ class GoldMarketApp extends StatelessWidget {
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         // Lock sits above the navigator so pushed screens are covered too.
         builder: (context, child) => LockGate(child: child ?? const SizedBox()),
-        home: const SplashGate(child: Shell()),
+        home: SplashGate(child: Store.i.firstRun ? const FirstRunScreen() : const Shell()),
           );
         },
       );
