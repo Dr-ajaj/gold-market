@@ -5,7 +5,9 @@ import 'moderation.dart';
 import 'bookings_screen.dart';
 import 'chat_screen.dart';
 import 'store.dart';
+import 'glass_nav.dart';
 import 'theme.dart';
+import 'theme_curtain.dart';
 import 'lock/lock_ui.dart';
 import 'tools_screen.dart';
 import 'widgets.dart';
@@ -19,7 +21,7 @@ class AccountScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final st = Store.i;
     final u = st.user;
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + navSpace(context)), children: [
       if (u == null)
         CardBox(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -90,7 +92,7 @@ class AccountScreen extends StatelessWidget {
         child: Column(children: [
           _sw(tr('إشعارات القطع الجديدة'), st.notifyNewItems, (v) => st.setNotify(items: v)),
           _sw(tr('إشعارات الحجوزات'), st.notifyBookings, (v) => st.setNotify(book: v)),
-          _sw(tr('المظهر الفاتح'), st.light, st.setLight),
+          _sw(tr('المظهر الفاتح'), st.light, ThemeCurtain.set),
           _row(tr('المدينة والمدى'), '${tr(st.city)} · ${rangeLabel(st.range)}', () => pickLocation(context)),
           _row(tr('العملة'), st.currency.name, () => _pickCurrency(context)),
           _row(tr('الأمان'), '›', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityScreen()))),

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'src/account_screen.dart';
 import 'src/models.dart';
+import 'src/glass_nav.dart';
 import 'src/favorites_screen.dart';
 import 'src/first_run_screen.dart';
 import 'src/lamahat_screen.dart';
@@ -11,6 +12,7 @@ import 'src/shine_logo.dart';
 import 'src/shops_screen.dart';
 import 'src/store.dart';
 import 'src/theme.dart';
+import 'src/theme_curtain.dart';
 import 'src/top_bar.dart';
 import 'src/widgets.dart';
 import 'src/l10n.dart';
@@ -18,7 +20,7 @@ import 'src/l10n.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Store.i.loadPrefs();
-  runApp(const AurelianApp());
+  runApp(const ThemeCurtain(child: AurelianApp()));
 }
 
 class AurelianApp extends StatelessWidget {
@@ -56,6 +58,9 @@ class Shell extends StatelessWidget {
     (Icons.person_outline, Icons.person, tr('حسابي')),
   ];
 
+  Widget _nav(int i, int active) =>
+      GlassNav(names: [for (final t in _tabs) t.$3], i: i, badge: active, onTap: (k) => tabIndex.value = k);
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Listenable.merge([Store.i, tabIndex]),
@@ -72,42 +77,14 @@ class Shell extends StatelessWidget {
           final wide = MediaQuery.sizeOf(context).width >= kWide;
           return Scaffold(
             body: SafeArea(
+                bottom: false,
                 child: Column(children: [
               const DemoBanner(),
               if (wide) TopNav(tabs: [for (final t in _tabs) t.$3], current: i, bookings: active),
-              Expanded(child: body),
+              Expanded(child: MediaQuery.removePadding(context: context, removeBottom: true, child: body)),
             ])),
-            bottomNavigationBar: wide ? null : Container(
-              color: C.brand,
-              child: SafeArea(
-                child: SizedBox(
-                  height: 62,
-                  child: Row(children: [
-                    for (var k = 0; k < _tabs.length; k++)
-                      Expanded(
-                        child: InkWell(
-                          onTap: () => tabIndex.value = k,
-                          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            Badge(
-                              isLabelVisible: k == 4 && active > 0,
-                              label: Text('$active'),
-                              backgroundColor: C.thumbRing,
-                              textColor: C.brand,
-                              child: Icon(i == k ? _tabs[k].$2 : _tabs[k].$1, color: i == k ? C.onBrand : C.onBrandSoft),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(_tabs[k].$3,
-                                style: TextStyle(
-                                    fontSize: 11,
-                                    color: i == k ? C.onBrand : C.onBrandSoft,
-                                    fontWeight: i == k ? FontWeight.w700 : FontWeight.w400)),
-                          ]),
-                        ),
-                      ),
-                  ]),
-                ),
-              ),
-            ),
+            extendBody: true,
+            bottomNavigationBar: wide ? null : _nav(i, active),
           );
         },
       );

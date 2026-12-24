@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'store.dart';
+import 'glass_nav.dart';
 import 'theme.dart';
 import 'widgets.dart';
 import 'l10n.dart';
@@ -24,7 +25,7 @@ class _ShopsScreenState extends State<ShopsScreen> {
         .where((s) => (city == 'الكل' || s.city == city) && (!verifiedOnly || s.verified))
         .toList();
     list.sort((a, b) => sort == 'near' ? a.distanceKm.compareTo(b.distanceKm) : st.rating(b).compareTo(st.rating(a)));
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
+    return ListView(padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + navSpace(context)), children: [
       Text(tr('المتاجر'), style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
       const SizedBox(height: 12),
       Wrap(spacing: 6, runSpacing: 6, children: [

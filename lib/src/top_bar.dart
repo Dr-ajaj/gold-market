@@ -4,6 +4,7 @@ import 'search_screen.dart';
 import 'shine_logo.dart';
 import 'store.dart';
 import 'theme.dart';
+import 'theme_curtain.dart';
 import 'widgets.dart';
 import 'l10n.dart';
 
@@ -20,7 +21,7 @@ class HeaderActions extends StatelessWidget {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       IconButton(
         tooltip: st.light ? tr('المظهر الغامق') : tr('المظهر الفاتح'),
-        onPressed: () => st.setLight(!st.light),
+        onPressed: () => ThemeCurtain.set(!st.light),
         color: C.onBrand,
         iconSize: 22,
         icon: Icon(st.light ? Icons.dark_mode_outlined : Icons.light_mode_outlined),
@@ -72,7 +73,7 @@ class TopNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: C.brand,
+        color: C.header,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 12),
           child: Row(children: [

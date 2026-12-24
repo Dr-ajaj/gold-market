@@ -62,6 +62,8 @@ class C {
 
   /// خمري الترويسة والشريط (نفسه بالمظهرين).
   static const brand = Color(0xFF4B0C1D);
+  /// الترويسة: خمرية بالفاتح، وبالداكن ينسحب اللون وتبقى قريبة من الخلفية.
+  static Color get header => light ? brand : const Color(0xFF1B1417);
   static const onBrand = Colors.white;
   static const onBrandSoft = Color(0xFFDCBCC5);
   static const track = Color(0xFF8A3A50);

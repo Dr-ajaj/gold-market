@@ -8,6 +8,7 @@ import 'models.dart';
 import 'search_screen.dart';
 import 'shop_screen.dart';
 import 'store.dart';
+import 'glass_nav.dart';
 import 'theme.dart';
 import 'top_bar.dart';
 import 'widgets.dart';
@@ -87,9 +88,9 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     ]);
 
-    return ListView(padding: EdgeInsets.zero, children: [
+    return ListView(padding: EdgeInsets.only(bottom: navSpace(context)), children: [
       Container(
-        color: C.brand,
+        color: C.header,
         padding: EdgeInsets.fromLTRB(side, 12, side, 18),
         child: wide
             ? Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
