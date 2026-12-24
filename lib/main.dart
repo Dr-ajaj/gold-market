@@ -51,7 +51,7 @@ class Shell extends StatelessWidget {
   static List<(IconData, IconData, String)> get _tabs => [
     (Icons.home_outlined, Icons.home_rounded, tr('الرئيسية')),
     (Icons.storefront_outlined, Icons.storefront, tr('المتاجر')),
-    (Icons.smart_display_outlined, Icons.smart_display, tr('لمحات')),
+    (Icons.smart_display_outlined, Icons.smart_display, tr('ريلز')),
     (Icons.favorite_border, Icons.favorite, tr('المفضلة')),
     (Icons.person_outline, Icons.person, tr('حسابي')),
   ];

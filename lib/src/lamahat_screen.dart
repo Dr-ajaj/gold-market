@@ -4,12 +4,13 @@ import 'chat_screen.dart';
 import 'item_screen.dart';
 import 'l10n.dart';
 import 'models.dart';
+import 'moderation.dart';
 import 'shop_screen.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
-/// «لمحات»: قطع المتاجر بملء الشاشة، والسحب للأعلى يعرض التالية.
+/// «ريلز»: قطع المتاجر بملء الشاشة، والسحب للأعلى يعرض التالية.
 /// وضع تجربة: صور بدل الفيديو، والإيقاف والصوت شكليّان.
 class LamahatScreen extends StatefulWidget {
   const LamahatScreen({super.key});
@@ -24,18 +25,21 @@ class _LamahatScreenState extends State<LamahatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final items = Store.i.items;
+    return ListenableBuilder(listenable: Store.i, builder: (context, _) => _feed(context));
+  }
+
+  Widget _feed(BuildContext context) {
+    final items = [for (final x in Store.i.items) if (!Store.i.blockedShops.contains(x.shopId)) x];
     return ColoredBox(
       color: const Color(0xFF121012),
       child: Stack(children: [
+        if (items.isEmpty)
+          Center(child: Text(tr('لا توجد قطع لعرضها'), style: const TextStyle(color: Colors.white70))),
         PageView.builder(
           scrollDirection: Axis.vertical,
           itemCount: items.length,
           onPageChanged: (_) => setState(() => _paused = false),
-          itemBuilder: (context, k) => ListenableBuilder(
-            listenable: Store.i,
-            builder: (context, _) => _page(context, items[k]),
-          ),
+          itemBuilder: (context, k) => _page(context, items[k]),
         ),
         PositionedDirectional(
           top: 12,
@@ -43,7 +47,7 @@ class _LamahatScreenState extends State<LamahatScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 4),
             decoration: const ShapeDecoration(color: C.brand, shape: StadiumBorder()),
-            child: Text(tr('لمحات'), style: const TextStyle(color: C.onBrand, fontSize: 17, fontWeight: FontWeight.w700)),
+            child: Text(tr('ريلز'), style: const TextStyle(color: C.onBrand, fontSize: 17, fontWeight: FontWeight.w700)),
           ),
         ),
       ]),
@@ -81,6 +85,7 @@ class _LamahatScreenState extends State<LamahatScreen> {
           _round(Icons.ios_share_rounded, tr('مشاركة'), () => toast(context, tr('نُسخ رابط القطعة (تجربة)'))),
           _round(_muted || _paused ? Icons.volume_off_outlined : Icons.volume_up_outlined,
               _muted ? tr('تشغيل الصوت') : tr('كتم الصوت'), () => setState(() => _muted = !_muted)),
+          _round(Icons.more_horiz, tr('المزيد'), () => showModeration(context, s)),
           const SizedBox(height: 4),
           Material(
             color: _panel,

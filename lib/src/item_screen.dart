@@ -122,7 +122,7 @@ void showMyBookings(BuildContext context) {
   openBookings(nav);
 }
 
-/// ورقة تأكيد الحجز (من صفحة القطعة ومن «لمحات»).
+/// ورقة تأكيد الحجز (من صفحة القطعة ومن «ريلز»).
 Future<void> bookItem(BuildContext context, Item item) async {
   final st = Store.i;
   final s = st.shop(item.shopId);

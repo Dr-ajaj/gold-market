@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'item_screen.dart';
 import 'l10n.dart';
 import 'models.dart';
+import 'moderation.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets.dart';
@@ -26,9 +27,10 @@ class _ChatScreenState extends State<ChatScreen> {
     super.dispose();
   }
 
-  void _send() {
+  Future<void> _send() async {
+    if (_text.text.trim().isEmpty && _item == null) return;
+    if (!await ensureTerms(context) || !mounted) return;
     final t = _text.text.trim();
-    if (t.isEmpty && _item == null) return;
     Store.i.sendMessage(widget.shop.id, text: t.isEmpty ? null : t, item: _item);
     _text.clear();
     setState(() => _item = null);
@@ -48,7 +50,10 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.shop.name)),
+        appBar: AppBar(title: Text(widget.shop.name), actions: [
+          IconButton(
+              tooltip: tr('المزيد'), onPressed: () => showModeration(context, widget.shop), icon: const Icon(Icons.more_horiz)),
+        ]),
         body: SafeArea(
           child: ListenableBuilder(
             listenable: Store.i,
@@ -77,6 +82,9 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                   ]),
                 ),
+                if (Store.i.blockedShops.contains(widget.shop.id))
+                  Padding(padding: const EdgeInsets.all(16), child: Text(tr('حظرت هذا المتجر'), style: TextStyle(color: C.label)))
+                else ...[
                 Text(tr('تجربة: لا تُرسل الرسائل فعليًا'), style: TextStyle(color: C.label, fontSize: 11)),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
@@ -100,6 +108,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     ]),
                   ]),
                 ),
+                ],
               ]);
             },
           ),

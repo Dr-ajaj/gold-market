@@ -21,6 +21,20 @@ class Store extends ChangeNotifier {
   final Set<String> favItems = {};
   final Set<String> followShops = {};
   final Set<String> likedItems = {};
+  final Set<String> blockedShops = {};
+
+  /// لا يرسل العميل رسالة قبل الموافقة على شروط الاستخدام (شرط المتجرين).
+  bool termsAccepted = false;
+
+  void acceptTerms() {
+    termsAccepted = true;
+    notifyListeners();
+  }
+
+  void toggleBlock(String shopId) {
+    blockedShops.contains(shopId) ? blockedShops.remove(shopId) : blockedShops.add(shopId);
+    notifyListeners();
+  }
 
   /// محادثات العميل مع المتاجر (تجربة، بالذاكرة فقط).
   final Map<String, List<ChatMsg>> chats = {};
@@ -142,6 +156,8 @@ class Store extends ChangeNotifier {
     favItems.clear();
     followShops.clear();
     likedItems.clear();
+    blockedShops.clear();
+    termsAccepted = false;
     chats.clear();
     bookings.clear();
     reviews.clear();

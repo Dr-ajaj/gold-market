@@ -18,7 +18,7 @@ void main() {
     }
     await font.load();
   });
-  testWidgets('لمحات: إيقاف، إعجاب، حفظ، اسأل، وفتح المتجر والقطعة', (t) async {
+  testWidgets('ريلز: إيقاف، إعجاب، حفظ، اسأل، وفتح المتجر والقطعة', (t) async {
     t.view.physicalSize = const Size(390, 844);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
@@ -53,5 +53,25 @@ void main() {
     await opens(find.byTooltip('اسأل المتجر'), ChatScreen);
     await opens(find.text(item.name), ItemScreen);
     await opens(find.textContaining(st.shop(item.shopId).name), ShopScreen);
+
+    // لا رسالة قبل قبول الشروط.
+    await t.tap(find.byTooltip('اسأل المتجر'));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('إرسال'));
+    await t.pumpAndSettle();
+    expect(st.chats, isEmpty);
+    await t.tap(find.text('أوافق'));
+    await t.pumpAndSettle();
+    expect(st.chats[item.shopId], hasLength(1));
+    t.state<NavigatorState>(find.byType(Navigator)).pop();
+    await t.pumpAndSettle();
+
+    // التبليغ ثم الحظر يخفي قطع المتجر.
+    await t.tap(find.byTooltip('المزيد'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('حظر المتجر'));
+    await t.pumpAndSettle();
+    expect(st.blockedShops, contains(item.shopId));
+    expect(find.text(item.name), findsNothing);
   });
 }

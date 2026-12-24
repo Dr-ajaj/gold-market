@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models.dart';
+import 'moderation.dart';
 import 'bookings_screen.dart';
 import 'chat_screen.dart';
 import 'store.dart';
@@ -94,6 +95,8 @@ class AccountScreen extends StatelessWidget {
           _row(tr('العملة'), st.currency.name, () => _pickCurrency(context)),
           _row(tr('الأمان'), '›', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SecurityScreen()))),
           _row(tr('اللغة'), st.lang == 'en' ? 'English' : 'العربية', () => st.setLang(st.lang == 'en' ? 'ar' : 'en')),
+          if (st.blockedShops.isNotEmpty)
+            _row(tr('المتاجر المحظورة'), '${st.blockedShops.length}', () => go(context, const BlockedScreen())),
           _row(tr('الدعم'), '›', () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SupportScreen()))),
           _row(tr('الشروط والخصوصية'), '›', () => toast(context, tr('ستُضاف قبل الإطلاق'))),
           if (u != null) _row(tr('تسجيل الخروج'), '›', st.logout),
