@@ -108,7 +108,7 @@ const en = <String, String>{
   'الأمان': 'Security',
   'الإبلاغ عن المتجر': 'Report store',
   'الإشعارات': 'Notifications',
-  'الإصدار 0.0.4 · وضع التجربة': 'Version 0.0.4 · Demo mode',
+  'الإصدار 0.0.5 · وضع التجربة': 'Version 0.0.5 · Demo mode',
   'الإعدادات': 'Settings',
   'الاسم': 'Name',
   'البصمة': 'Fingerprint',

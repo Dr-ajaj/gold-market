@@ -108,7 +108,7 @@ class AccountScreen extends StatelessWidget {
         ]),
       ),
       const SizedBox(height: 14),
-      Text(tr('الإصدار 0.0.4 · وضع التجربة'), textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 11)),
+      Text(tr('الإصدار 0.0.5 · وضع التجربة'), textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 11)),
     ]);
   }
 
