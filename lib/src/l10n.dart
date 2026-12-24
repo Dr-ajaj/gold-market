@@ -10,6 +10,7 @@ String tr(String ar, [List<Object?> args = const []]) {
 }
 
 const en = <String, String>{
+  'التالي': 'Next',
   '4 أرقام': '4 digits',
   '85 غ': '85 g',
   '{0} / غ': '{0} / g',
