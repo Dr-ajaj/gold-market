@@ -60,7 +60,7 @@ class HeaderCity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(Store.i.user?.city ?? 'دمشق', style: const TextStyle(color: C.onBrandSoft, fontSize: 17));
+      Text(Store.i.city, style: const TextStyle(color: C.onBrandSoft, fontSize: 17));
 }
 
 /// شريط التنقل العلوي على الشاشات العريضة.

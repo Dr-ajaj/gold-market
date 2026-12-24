@@ -3,8 +3,10 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import 'item_screen.dart';
+import 'location_sheet.dart';
 import 'models.dart';
 import 'search_screen.dart';
+import 'shop_screen.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'top_bar.dart';
@@ -121,6 +123,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [for (final x in fresh) _FreshPiece(x)],
         ),
       ),
+      _NearShops(wide: wide),
     ]);
   }
 
@@ -208,6 +211,77 @@ class _Mosaic extends StatelessWidget {
         ],
       ]),
     );
+  }
+}
+
+/// المتاجر الأقرب: آخر قسم بالرئيسية.
+class _NearShops extends StatelessWidget {
+  final bool wide;
+  const _NearShops({required this.wide});
+
+  Widget _shop(BuildContext context, Shop s) => Material(
+        color: C.card,
+        child: InkWell(
+          onTap: () => go(context, ShopScreen(s)),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: wide ? 24 : 20, vertical: 14),
+            child: Row(children: [
+              ShopLogo(s, size: 52),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(s.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+                  Text('${s.area} · ★ ${Store.i.rating(s).toStringAsFixed(1)}',
+                      style: TextStyle(color: C.label, fontSize: 15)),
+                ]),
+              ),
+              Text('${s.distanceKm} كم', style: TextStyle(color: C.gold, fontSize: 20, fontWeight: FontWeight.w800)),
+            ]),
+          ),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final st = Store.i;
+    final near = st.nearShops.take(wide ? 4 : 3).toList();
+    final side = wide ? 48.0 : 20.0;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Padding(
+        padding: EdgeInsets.fromLTRB(side, 30, side, 12),
+        child: Row(children: [
+          const Expanded(
+              child: Text('المتاجر الأقرب إليك', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800))),
+          OutlinedButton(
+            style: OutlinedButton.styleFrom(shape: const StadiumBorder(), foregroundColor: C.gold),
+            onPressed: () => pickLocation(context),
+            child: Text(rangeLabel(st.range), style: const TextStyle(fontFamily: kFont, fontSize: 16)),
+          ),
+        ]),
+      ),
+      if (near.isEmpty)
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: side, vertical: 12),
+          child: Text('لا توجد متاجر ضمن هذا المدى. وسّع المدى أو غيّر المدينة.',
+              style: TextStyle(color: C.label, fontSize: 17)),
+        )
+      else
+        for (var i = 0; i < near.length; i += wide ? 2 : 1)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 3),
+            child: wide
+                ? Row(children: [
+                    Expanded(child: _shop(context, near[i])),
+                    const SizedBox(width: 3),
+                    Expanded(child: i + 1 < near.length ? _shop(context, near[i + 1]) : const SizedBox()),
+                  ])
+                : _shop(context, near[i]),
+          ),
+      const SizedBox(height: 24),
+    ]);
   }
 }
 
