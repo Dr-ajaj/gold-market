@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models.dart';
+import 'bookings_screen.dart';
+import 'chat_screen.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'lock/lock_ui.dart';
@@ -49,12 +51,20 @@ class AccountScreen extends StatelessWidget {
           IconButton(onPressed: () => _edit(context), icon: const Icon(Icons.edit_outlined)),
         ]),
       const SizedBox(height: 14),
+      CardBox(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        child: Column(children: [
+          _nav(Icons.lock_clock_outlined, tr('حجوزاتي'), st.bookings.where((b) => b.status.active).length,
+              () => openBookings(Navigator.of(context))),
+          Divider(height: 1, color: C.edge),
+          _nav(Icons.chat_bubble_outline, tr('رسائلي'), st.chats.length, () => go(context, const ChatsScreen())),
+        ]),
+      ),
+      const SizedBox(height: 8),
       Row(children: [
-        _stat('${st.favItems.length}', tr('المفضلة'), () => tabIndex.value = 2),
+        _stat('${st.favItems.length}', tr('المفضلة'), () => tabIndex.value = 3),
         const SizedBox(width: 8),
-        _stat('${st.followShops.length}', tr('متاجر أتابعها'), () => tabIndex.value = 2),
-        const SizedBox(width: 8),
-        _stat('${st.bookings.where((b) => b.status.active).length}', tr('حجوزات'), () => tabIndex.value = 3),
+        _stat('${st.followShops.length}', tr('متاجر أتابعها'), () => tabIndex.value = 3),
       ]),
       SectionTitle(tr('أدوات')),
       GridView.count(
@@ -95,6 +105,21 @@ class AccountScreen extends StatelessWidget {
       Text(tr('الإصدار 0.0.4 · وضع التجربة'), textAlign: TextAlign.center, style: TextStyle(color: C.label, fontSize: 11)),
     ]);
   }
+
+  Widget _nav(IconData ic, String t, int n, VoidCallback onTap) => InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(children: [
+            Icon(ic, size: 21, color: C.gold),
+            const SizedBox(width: 10),
+            Text(t, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+            if (n > 0) ...[const SizedBox(width: 8), Badge(label: Text('$n'), backgroundColor: C.gold, textColor: C.onGold)],
+            const Spacer(),
+            Icon(Store.i.lang == 'en' ? Icons.chevron_right : Icons.chevron_left, color: C.label),
+          ]),
+        ),
+      );
 
   Widget _stat(String v, String k, VoidCallback onTap) => Expanded(
         child: GestureDetector(

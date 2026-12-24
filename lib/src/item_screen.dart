@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'account_screen.dart';
+import 'bookings_screen.dart';
 import 'models.dart';
 import 'shop_screen.dart';
 import 'store.dart';
@@ -87,12 +88,9 @@ class ItemScreen extends StatelessWidget {
               ),
             const SizedBox(height: 12),
             if (mine != null)
-              GoldButton(tr('محجوزة لك · عرض الحجز'), icon: Icons.qr_code_2, onPressed: () {
-                Navigator.of(context).popUntil((r) => r.isFirst);
-                tabIndex.value = 3;
-              })
+              GoldButton(tr('محجوزة لك · عرض الحجز'), icon: Icons.qr_code_2, onPressed: () => showMyBookings(context))
             else if (s.acceptsBooking)
-              GoldButton(tr('احجز القطعة'), icon: Icons.lock_outline, onPressed: () => _book(context, s, price)),
+              GoldButton(tr('احجز القطعة'), icon: Icons.lock_outline, onPressed: () => bookItem(context, item)),
             const SizedBox(height: 10),
             Row(children: [
               Expanded(
@@ -115,38 +113,47 @@ class ItemScreen extends StatelessWidget {
       },
     );
   }
+}
 
-  Future<void> _book(BuildContext context, Shop s, double price) async {
-    final st = Store.i;
-    if (st.user == null) {
-      final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const LoginScreen()));
-      if (ok != true || !context.mounted) return;
-    }
-    final yes = await showModalBottomSheet<bool>(
-      context: context,
-      builder: (c) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(tr('تأكيد الحجز'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 10),
-            KV(tr('القطعة'), tr('{0} {1} · {2}غ', [item.name, item.karat, grams(item.weight)])),
-            KV(tr('السعر الحالي (غير مثبّت)'), '${money(cur(price))} $kCurrency', vColor: C.gold),
-            KV(tr('العربون'), '${money(cur(s.deposit))} $kCurrency'),
-            KV(tr('مدة الحجز'), tr('{0} ساعة', [s.bookingHours]), last: true),
-            const SizedBox(height: 6),
-            Text(tr('الحجز للقطعة فقط. يُحسب السعر النهائي حسب سعر الذهب وقت الاستلام، ويُخصم منه العربون. يُدفع العربون في المتجر.'),
-                style: TextStyle(color: C.label, fontSize: 12)),
-            const SizedBox(height: 14),
-            GoldButton(tr('تأكيد الحجز'), onPressed: () => Navigator.pop(c, true)),
-          ]),
-        ),
-      ),
-    );
-    if (yes != true || !context.mounted) return;
-    st.book(item);
-    toast(context, tr('أُرسل طلب الحجز إلى المتجر ✓'));
-    Navigator.of(context).popUntil((r) => r.isFirst);
-    tabIndex.value = 3;
+/// يرجع للأساس على «حسابي» ويفتح «حجوزاتي».
+void showMyBookings(BuildContext context) {
+  final nav = Navigator.of(context)..popUntil((r) => r.isFirst);
+  tabIndex.value = 4;
+  openBookings(nav);
+}
+
+/// ورقة تأكيد الحجز (من صفحة القطعة ومن «لمحات»).
+Future<void> bookItem(BuildContext context, Item item) async {
+  final st = Store.i;
+  final s = st.shop(item.shopId);
+  final price = st.priceOf(item);
+  if (st.user == null) {
+    final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const LoginScreen()));
+    if (ok != true || !context.mounted) return;
   }
+  final yes = await showModalBottomSheet<bool>(
+    context: context,
+    builder: (c) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text(tr('تأكيد الحجز'), style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 10),
+          KV(tr('القطعة'), tr('{0} {1} · {2}غ', [item.name, item.karat, grams(item.weight)])),
+          KV(tr('السعر الحالي (غير مثبّت)'), '${money(cur(price))} $kCurrency', vColor: C.gold),
+          KV(tr('العربون'), '${money(cur(s.deposit))} $kCurrency'),
+          KV(tr('مدة الحجز'), tr('{0} ساعة', [s.bookingHours]), last: true),
+          const SizedBox(height: 6),
+          Text(tr('الحجز للقطعة فقط. يُحسب السعر النهائي حسب سعر الذهب وقت الاستلام، ويُخصم منه العربون. يُدفع العربون في المتجر.'),
+              style: TextStyle(color: C.label, fontSize: 12)),
+          const SizedBox(height: 14),
+          GoldButton(tr('تأكيد الحجز'), onPressed: () => Navigator.pop(c, true)),
+        ]),
+      ),
+    ),
+  );
+  if (yes != true || !context.mounted) return;
+  st.book(item);
+  toast(context, tr('أُرسل طلب الحجز إلى المتجر ✓'));
+  showMyBookings(context);
 }

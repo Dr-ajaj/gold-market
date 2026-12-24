@@ -10,6 +10,17 @@ String tr(String ar, [List<Object?> args = const []]) {
 }
 
 const en = <String, String>{
+  'لمحات': 'Glimpses',
+  'اسأل المتجر': 'Ask the store',
+  'رسائلي': 'My messages',
+  'لا توجد رسائل بعد': 'No messages yet',
+  'اكتب سؤالك': 'Type your question',
+  'عيار {0} · {1} غ': '{0}K · {1} g',
+  'إعجاب': 'Like',
+  'حفظ': 'Save',
+  'كتم الصوت': 'Mute',
+  'تشغيل الصوت': 'Unmute',
+  'تجربة: لا تُرسل الرسائل فعليًا': 'Demo: messages are not actually sent',
   'التالي': 'Next',
   '4 أرقام': '4 digits',
   '85 غ': '85 g',
@@ -171,7 +182,6 @@ const en = <String, String>{
   'حذف الحساب': 'Delete account',
   'حساب تقريبي. السعر النهائي يحدده المتجر.': 'An estimate. The store sets the final price.',
   'حسابي': 'Account',
-  'حفظ': 'Save',
   'حُذف الحساب': 'Account deleted',
   'دخول': 'Sign in',
   'رجوع': 'Back',
